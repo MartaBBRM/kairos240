@@ -13,3 +13,9 @@ from kairos240._timebase import TICKS_PER_UNIT
 __version__ = "0.1.0.dev0"
 
 __all__ = ["TICKS_PER_UNIT", "KairosError", "NotRepresentableError", "Ticks", "__version__"]
+
+# Report errors as `kairos240.X` in tracebacks rather than `kairos240._errors.X`.
+# (Only the exceptions: renaming Ticks would hide its methods' doctests from pytest.)
+for _error in (KairosError, NotRepresentableError):
+    _error.__module__ = __name__
+del _error

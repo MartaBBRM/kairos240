@@ -1,8 +1,13 @@
 """Exceptions raised by Kairos."""
 
-from fractions import Fraction
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from kairos240._timebase import EXACT_DENOMINATORS, TICKS_PER_UNIT
+
+if TYPE_CHECKING:
+    from fractions import Fraction
 
 
 class KairosError(Exception):
@@ -17,8 +22,13 @@ class NotRepresentableError(KairosError, ValueError):
 
     def __init__(self, units: Fraction) -> None:
         """Describe *units* and the denominators that would have been exact."""
+        self.units = units
         denominators = ", ".join(map(str, EXACT_DENOMINATORS))
         super().__init__(
             f"{units} of a unit is not a whole number of ticks; exact denominators are "
             f"the divisors of {TICKS_PER_UNIT}: {denominators}"
         )
+
+    def __reduce__(self) -> tuple[type[NotRepresentableError], tuple[Fraction]]:
+        """Pickle by the original value, so the error survives crossing processes."""
+        return type(self), (self.units,)

@@ -41,7 +41,6 @@ class TestConstruction:
 
         assert str(error.value) == f"{shown} {NOT_REPRESENTABLE}"
 
-    @pytest.mark.xfail(strict=True, raises=AttributeError)
     def test_the_error_keeps_the_value_and_survives_pickling(self) -> None:
         with pytest.raises(NotRepresentableError) as error:
             Ticks.of(2, 14)
