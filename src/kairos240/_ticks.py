@@ -132,7 +132,12 @@ class Ticks:
         return Ticks(count, timebase=self.timebase)
 
     def _require_same_timebase(self, other: Ticks) -> None:
-        """Refuse to combine values on different timebases."""
+        """Refuse to combine values on different timebases.
+
+        There is deliberately no implicit common timebase: the result could land on a grid
+        neither value was on and nobody chose (480 and 720 meet at 1440), so converting
+        stays explicit, as when combining a Decimal with a Fraction.
+        """
         if other.timebase != self.timebase:
             raise TimebaseMismatchError(self.timebase, other.timebase)
 
