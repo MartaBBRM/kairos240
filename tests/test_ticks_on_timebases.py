@@ -22,7 +22,6 @@ class TestTheDefaultTimebase:
         assert repr(Ticks(80)) == "Ticks(80)"
 
 
-@pytest.mark.xfail(strict=True, raises=NotImplementedError)
 class TestTicksOnATimebase:
     def test_a_value_keeps_its_timebase(self) -> None:
         assert Ticks(1, timebase=PPQN_960).timebase == PPQN_960
@@ -58,12 +57,15 @@ class TestTicksOnATimebase:
         assert str(error.value) == "timebase must be a Timebase, got int"
 
 
-@pytest.mark.xfail(strict=True, raises=NotImplementedError)
 class TestComparingAcrossTimebases:
     def test_the_same_moment_is_equal_on_any_timebase(self) -> None:
         assert Ticks(240) == Ticks(960, timebase=PPQN_960)
         assert hash(Ticks(240)) == hash(Ticks(960, timebase=PPQN_960))
         assert Ticks(1) != Ticks(1, timebase=PPQN_960)
+
+    def test_a_value_hashes_like_the_fraction_it_stands_for(self) -> None:
+        assert hash(Ticks(80)) == hash(Fraction(1, 3))
+        assert hash(Ticks(320, timebase=PPQN_960)) == hash(Fraction(1, 3))
 
     def test_order_follows_the_moment_not_the_count(self) -> None:
         assert Ticks(1, timebase=PPQN_960) < Ticks(1)
@@ -74,7 +76,6 @@ class TestComparingAcrossTimebases:
         assert Ticks(480, timebase=PPQN_960) / Ticks(240) == Fraction(1, 2)
 
 
-@pytest.mark.xfail(strict=True, raises=NotImplementedError)
 class TestArithmeticOnATimebase:
     def test_results_stay_on_the_timebase(self) -> None:
         a = Ticks(6, timebase=PPQN_960)
@@ -110,7 +111,6 @@ class TestArithmeticOnATimebase:
         assert error.value.timebase == PPQN_960
 
 
-@pytest.mark.xfail(strict=True, raises=NotImplementedError)
 class TestMixingTimebases:
     @pytest.mark.parametrize(
         "combine",
@@ -134,7 +134,6 @@ class TestMixingTimebases:
         assert str(restored) == MISMATCH
 
 
-@pytest.mark.xfail(strict=True, raises=NotImplementedError)
 class TestConvertingBetweenTimebases:
     def test_moving_to_a_finer_timebase_is_exact(self) -> None:
         assert Ticks.of(1, 3).to_timebase(PPQN_960) == Ticks(320, timebase=PPQN_960)

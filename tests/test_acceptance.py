@@ -55,7 +55,6 @@ def test_a_pal_frame_is_rejected_instead_of_rounded() -> None:
     )
 
 
-@pytest.mark.xfail(strict=True, raises=NotImplementedError)
 def test_a_480_ppqn_midi_file_keeps_its_finest_positions() -> None:
     finest = Ticks(1, timebase=Timebase.PPQN_480)  # one tick of the file
     triplet = Ticks.of(1, 3)  # written on the default grid
@@ -64,7 +63,6 @@ def test_a_480_ppqn_midi_file_keeps_its_finest_positions() -> None:
     assert triplet.to_timebase(Timebase.PPQN_480) + finest == Ticks(161, timebase=Timebase.PPQN_480)
 
 
-@pytest.mark.xfail(strict=True, raises=NotImplementedError)
 def test_pal_frames_and_audio_samples_meet_on_flicks() -> None:
     second = Ticks.of(1, timebase=Timebase.FLICKS)
     pal_frame = second / 25

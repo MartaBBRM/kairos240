@@ -1,13 +1,14 @@
-"""Exact positions and durations as whole ticks of 1/240 of a unit."""
+"""Exact positions and durations as whole ticks on a timebase."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from fractions import Fraction
+from functools import total_ordering
 from typing import TypeGuard, overload
 
-from kairos240._errors import NotRepresentableError
-from kairos240._timebase import TICKS_PER_UNIT, Timebase
+from kairos240._errors import NotRepresentableError, TimebaseMismatchError
+from kairos240._timebase import Timebase
 
 
 def _is_int(value: object) -> TypeGuard[int]:
@@ -20,25 +21,30 @@ def _is_exact(value: object) -> TypeGuard[int | Fraction]:
     return _is_int(value) or isinstance(value, Fraction)
 
 
-def _whole_ticks(units: Fraction) -> int:
+def _whole_ticks(units: Fraction, timebase: Timebase) -> int:
     """Convert units to ticks, refusing anything that falls between two ticks."""
-    ticks = units * TICKS_PER_UNIT
+    ticks = units * timebase.ticks_per_unit
     if ticks.denominator != 1:
-        raise NotRepresentableError(units, Timebase.DEFAULT)
+        raise NotRepresentableError(units, timebase)
     return ticks.numerator
 
 
-@dataclass(frozen=True, slots=True, order=True)
+@total_ordering
+@dataclass(frozen=True, slots=True, eq=False)
 class Ticks:
-    """A whole number of ticks, each 1/240 of a unit.
+    """A whole number of ticks on a timebase: 240 ticks per unit unless told otherwise.
 
     The unit is yours to choose: a quarter note, a second, a bar. Every fraction of it
-    whose denominator divides 240 is exact; anything else raises
+    whose denominator divides the timebase's ticks per unit is exact; anything else raises
     :class:`~kairos240.NotRepresentableError` instead of being rounded.
 
-    To store a value, keep :attr:`count`: it is a plain ``int``. Pickles name the
-    private module ``kairos240._ticks`` and are not guaranteed to load across versions
-    before 1.0.
+    Values compare by the moment they stand for, on any timebase. Arithmetic that
+    produces ticks needs both values on the same timebase: convert one with
+    :meth:`to_timebase` first.
+
+    To store a value, keep :attr:`count` and the timebase's ``ticks_per_unit``: both are
+    plain ``int`` values. Pickles name the private module ``kairos240._ticks`` and are
+    not guaranteed to load across versions before 1.0.
 
     Example:
         >>> third = Ticks.of(1, 3)
@@ -46,6 +52,8 @@ class Ticks:
         Ticks(80)
         >>> third + Ticks.of(1, 6) == Ticks.of(1, 2)
         True
+        >>> third.to_timebase(Timebase.PPQN_960)
+        Ticks(320, timebase=Timebase(960))
     """
 
     count: int
@@ -55,14 +63,15 @@ class Ticks:
     """How many ticks make one unit."""
 
     def __post_init__(self) -> None:
-        """Refuse anything that is not an int, and store subclasses as a plain int."""
+        """Refuse a count that is not an int or a timebase that is not a Timebase."""
         if not _is_int(self.count):
             msg = f"tick count must be an int, got {type(self.count).__name__}"
             raise TypeError(msg)
+        if not isinstance(self.timebase, Timebase):
+            msg = f"timebase must be a Timebase, got {type(self.timebase).__name__}"
+            raise TypeError(msg)
         # int.__index__ unwraps subclasses without calling methods they may override.
         object.__setattr__(self, "count", int.__index__(self.count))
-        if self.timebase != Timebase.DEFAULT:
-            raise NotImplementedError
 
     @classmethod
     def of(
@@ -75,6 +84,8 @@ class Ticks:
             Ticks(45)
             >>> Ticks.of(2)
             Ticks(480)
+            >>> Ticks.of(1, 25, timebase=Timebase.FLICKS)  # a PAL frame, in flicks
+            Ticks(28224000, timebase=Timebase(705600000))
         """
         if not (_is_int(numerator) and _is_int(denominator)):
             msg = "numerator and denominator must be ints"
@@ -95,9 +106,7 @@ class Ticks:
         if not _is_exact(units):
             msg = f"expected an int or a Fraction, got {type(units).__name__}"
             raise TypeError(msg)
-        if timebase != Timebase.DEFAULT:
-            raise NotImplementedError
-        return cls(_whole_ticks(Fraction(units)))
+        return cls(_whole_ticks(Fraction(units), timebase), timebase=timebase)
 
     def to_fraction(self) -> Fraction:
         """Return the value in units, as a reduced fraction.
@@ -106,23 +115,62 @@ class Ticks:
             >>> Ticks(80).to_fraction()
             Fraction(1, 3)
         """
-        return Fraction(self.count, TICKS_PER_UNIT)
+        return Fraction(self.count, self.timebase.ticks_per_unit)
 
     def to_timebase(self, timebase: Timebase) -> Ticks:
-        """Return the same value on another timebase, exactly or not at all."""
-        raise NotImplementedError
+        """Return the same value on another timebase, exactly or not at all.
+
+        Moving to a finer timebase always works; moving to a coarser one raises
+        :class:`~kairos240.NotRepresentableError` when the value falls between its ticks.
+
+        Example:
+            >>> Ticks(320, timebase=Timebase.PPQN_960).to_timebase(Timebase.DEFAULT)
+            Ticks(80)
+        """
+        return Ticks.from_fraction(self.to_fraction(), timebase=timebase)
+
+    def _with_count(self, count: int) -> Ticks:
+        """Return *count* ticks on this value's timebase."""
+        return Ticks(count, timebase=self.timebase)
+
+    def _require_same_timebase(self, other: Ticks) -> None:
+        """Refuse to combine values on different timebases."""
+        if other.timebase != self.timebase:
+            raise TimebaseMismatchError(self.timebase, other.timebase)
+
+    def __eq__(self, other: object) -> bool:
+        """Equal when both stand for the same moment, whatever their timebases."""
+        if not isinstance(other, Ticks):
+            return NotImplemented
+        return (
+            self.count * other.timebase.ticks_per_unit == other.count * self.timebase.ticks_per_unit
+        )
+
+    def __lt__(self, other: Ticks) -> bool:
+        """Earlier than *other*, whatever their timebases."""
+        if not isinstance(other, Ticks):
+            return NotImplemented
+        return (
+            self.count * other.timebase.ticks_per_unit < other.count * self.timebase.ticks_per_unit
+        )
+
+    def __hash__(self) -> int:
+        """Hash the moment, so equal values on different timebases hash equally."""
+        return hash(self.to_fraction())
 
     def __add__(self, other: Ticks) -> Ticks:
-        """Add two values."""
+        """Add two values on the same timebase."""
         if not isinstance(other, Ticks):
             return NotImplemented
-        return Ticks(self.count + other.count)
+        self._require_same_timebase(other)
+        return self._with_count(self.count + other.count)
 
     def __sub__(self, other: Ticks) -> Ticks:
-        """Subtract two values."""
+        """Subtract two values on the same timebase."""
         if not isinstance(other, Ticks):
             return NotImplemented
-        return Ticks(self.count - other.count)
+        self._require_same_timebase(other)
+        return self._with_count(self.count - other.count)
 
     def __pos__(self) -> Ticks:
         """Return the value unchanged, as ``+x`` does for numbers.
@@ -135,11 +183,11 @@ class Ticks:
 
     def __neg__(self) -> Ticks:
         """Negate."""
-        return Ticks(-self.count)
+        return self._with_count(-self.count)
 
     def __abs__(self) -> Ticks:
         """Absolute value."""
-        return Ticks(abs(self.count))
+        return self._with_count(abs(self.count))
 
     def __mul__(self, factor: int | Fraction) -> Ticks:
         """Scale by an exact factor; leaving the tick grid raises.
@@ -152,7 +200,7 @@ class Ticks:
         """
         if not _is_exact(factor):
             return NotImplemented
-        return Ticks(_whole_ticks(self.to_fraction() * Fraction(factor)))
+        return self._with_count(_whole_ticks(self.to_fraction() * Fraction(factor), self.timebase))
 
     __rmul__ = __mul__
 
@@ -163,6 +211,8 @@ class Ticks:
     def __truediv__(self, other: Ticks | int | Fraction) -> Fraction | Ticks:
         """Divide by a number (giving ticks) or by ticks (giving their exact ratio).
 
+        The ratio of two values is exact even across timebases.
+
         Example:
             >>> Ticks.of(1) / 16
             Ticks(15)
@@ -170,22 +220,24 @@ class Ticks:
             Fraction(4, 3)
         """
         if isinstance(other, Ticks):
-            return Fraction(self.count, other.count)
+            return self.to_fraction() / other.to_fraction()
         if not _is_exact(other):
             return NotImplemented
-        return Ticks(_whole_ticks(self.to_fraction() / Fraction(other)))
+        return self._with_count(_whole_ticks(self.to_fraction() / Fraction(other), self.timebase))
 
     def __floordiv__(self, other: Ticks) -> int:
-        """Count the whole steps of *other* that fit."""
+        """Count the whole steps of *other* (on the same timebase) that fit."""
         if not isinstance(other, Ticks):
             return NotImplemented
+        self._require_same_timebase(other)
         return self.count // other.count
 
     def __mod__(self, other: Ticks) -> Ticks:
-        """Return what is left after the whole steps of *other*."""
+        """Return what is left after the whole steps of *other* (on the same timebase)."""
         if not isinstance(other, Ticks):
             return NotImplemented
-        return Ticks(self.count % other.count)
+        self._require_same_timebase(other)
+        return self._with_count(self.count % other.count)
 
     def __divmod__(self, other: Ticks) -> tuple[int, Ticks]:
         """Return the whole steps of *other* and the remainder.
@@ -204,13 +256,15 @@ class Ticks:
         return bool(self.count)
 
     def __repr__(self) -> str:
-        """Return code that rebuilds this value.
+        """Return code that rebuilds this value; the default timebase is left out.
 
         Like ``repr`` of an ``int``, this raises ``ValueError`` above Python's integer
         string conversion limit (see ``sys.set_int_max_str_digits``); arithmetic is
         unaffected.
         """
-        return f"Ticks({self.count})"
+        if self.timebase == Timebase.DEFAULT:
+            return f"Ticks({self.count})"
+        return f"Ticks({self.count}, timebase={self.timebase!r})"
 
     def __str__(self) -> str:
         """Return the value in units, as a fraction.

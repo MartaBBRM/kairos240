@@ -58,7 +58,8 @@ class Timebase:
         if not isinstance(value, int) or isinstance(value, bool):
             msg = f"ticks per unit must be an int, got {type(value).__name__}"
             raise TypeError(msg)
-        if value <= 0 or value % TICKS_PER_UNIT:
+        # pragma below: mutating `<= 0` to `<= 1` changes nothing, since 1 fails the modulo.
+        if value <= 0 or value % TICKS_PER_UNIT:  # pragma: no mutate
             msg = (
                 f"a timebase must be a positive multiple of {TICKS_PER_UNIT} ticks per unit, "
                 f"got {value}"

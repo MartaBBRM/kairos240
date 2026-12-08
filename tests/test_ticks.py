@@ -174,8 +174,12 @@ class TestValueBehaviour:
     def test_equal_values_hash_equally(self) -> None:
         assert {Ticks.of(1, 2), Ticks(120)} == {Ticks(120)}
 
+    def test_ticks_do_not_order_against_plain_numbers(self) -> None:
+        with pytest.raises(TypeError):
+            Ticks(1) < 1  # type: ignore[operator]  # noqa: B015
+
     def test_ticks_never_equal_plain_numbers(self) -> None:
-        assert Ticks(0) != 0  # type: ignore[comparison-overlap]
+        assert Ticks(0) != 0
         assert Ticks(240) != Fraction(1)
 
     def test_only_zero_is_falsy(self) -> None:

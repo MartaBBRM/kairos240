@@ -53,6 +53,17 @@ def _printable(units: Fraction) -> str:
 class TimebaseMismatchError(KairosError, ValueError):
     """Values on different timebases were combined without converting one first."""
 
+    timebases: tuple[Timebase, Timebase]
+    """The two timebases that met."""
+
     def __init__(self, left: Timebase, right: Timebase) -> None:
         """Name both timebases and how to reconcile them."""
-        raise NotImplementedError
+        self.timebases = (left, right)
+        super().__init__(
+            f"cannot combine values at {left.ticks_per_unit} and {right.ticks_per_unit} "
+            "ticks per unit; convert one with .to_timebase() first"
+        )
+
+    def __reduce__(self) -> tuple[type[TimebaseMismatchError], tuple[Timebase, Timebase]]:
+        """Pickle by the two timebases, so the error survives crossing processes."""
+        return type(self), self.timebases
