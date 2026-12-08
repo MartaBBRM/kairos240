@@ -36,6 +36,10 @@ class Ticks:
     whose denominator divides 240 is exact; anything else raises
     :class:`~kairos240.NotRepresentableError` instead of being rounded.
 
+    To store a value, keep :attr:`count`: it is a plain ``int``. Pickles name the
+    private module ``kairos240._ticks`` and are not guaranteed to load across versions
+    before 1.0.
+
     Example:
         >>> third = Ticks.of(1, 3)
         >>> third
