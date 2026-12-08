@@ -6,7 +6,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from kairos240 import TICKS_PER_UNIT, NotRepresentableError, Ticks, Timebase
+from kairos240 import NotRepresentableError, Ticks, Timebase
 
 DIVISORS_OF_240 = (1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 30, 40, 48, 60, 80, 120, 240)
 
@@ -121,12 +121,10 @@ def test_repr_evaluates_back_to_the_same_value(value: Ticks) -> None:
 
 @given(counts)
 def test_equal_values_built_differently_hash_equally(count: int) -> None:
-    assert hash(Ticks(count)) == hash(Ticks.from_fraction(Fraction(count, TICKS_PER_UNIT)))
+    assert hash(Ticks(count)) == hash(Ticks.from_fraction(Fraction(count, 240)))
 
 
-timebases = st.builds(
-    Timebase, st.integers(min_value=1, max_value=10**6).map(lambda k: k * TICKS_PER_UNIT)
-)
+timebases = st.builds(Timebase, st.integers(min_value=1, max_value=10**6).map(lambda k: k * 240))
 ticks_on_any_timebase = st.builds(Ticks, counts, timebase=timebases)
 refinements = st.integers(min_value=1, max_value=1000)
 

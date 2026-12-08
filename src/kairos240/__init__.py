@@ -13,12 +13,11 @@ from kairos240._errors import (
     TimebaseMismatchError,
 )
 from kairos240._ticks import Ticks
-from kairos240._timebase import TICKS_PER_UNIT, Timebase
+from kairos240._timebase import Timebase
 
 __version__ = "0.2.0.dev0"
 
 __all__ = [
-    "TICKS_PER_UNIT",
     "InvalidTimebaseError",
     "KairosError",
     "NotRepresentableError",

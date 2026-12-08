@@ -2,7 +2,7 @@ from fractions import Fraction
 
 import pytest
 
-from kairos240 import TICKS_PER_UNIT, InvalidTimebaseError, Timebase
+from kairos240 import InvalidTimebaseError, Timebase
 
 
 class _Int(int):
@@ -65,7 +65,7 @@ class TestInvalidTimebases:
 
 class TestPresets:
     def test_the_default_is_240_ticks_per_unit(self) -> None:
-        assert Timebase.DEFAULT.ticks_per_unit == TICKS_PER_UNIT
+        assert Timebase.DEFAULT.ticks_per_unit == 240
 
     def test_midi_resolutions(self) -> None:
         assert Timebase.PPQN_480.ticks_per_unit == 480

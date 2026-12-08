@@ -7,7 +7,6 @@ from fractions import Fraction
 import pytest
 
 from kairos240 import (
-    TICKS_PER_UNIT,
     InvalidTimebaseError,
     NotRepresentableError,
     Ticks,
@@ -23,7 +22,6 @@ NOT_REPRESENTABLE = (
 
 class TestConstruction:
     def test_a_unit_is_240_ticks(self) -> None:
-        assert TICKS_PER_UNIT == 240
         assert Ticks.of(1) == Ticks(240)
 
     def test_of_reads_like_a_fraction(self) -> None:
