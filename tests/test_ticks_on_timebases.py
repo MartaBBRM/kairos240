@@ -21,6 +21,14 @@ class TestTheDefaultTimebase:
     def test_repr_stays_short_on_the_default_timebase(self) -> None:
         assert repr(Ticks(80)) == "Ticks(80)"
 
+    @pytest.mark.xfail(strict=True, raises=AssertionError)
+    def test_repr_does_not_depend_on_a_reassigned_preset(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(Timebase, "DEFAULT", Timebase(480))
+
+        assert repr(Ticks(1)) == "Ticks(1)"
+
 
 class TestTicksOnATimebase:
     def test_a_value_keeps_its_timebase(self) -> None:
