@@ -173,7 +173,12 @@ class Ticks:
         return bool(self.count)
 
     def __repr__(self) -> str:
-        """Return code that rebuilds this value."""
+        """Return code that rebuilds this value.
+
+        Like ``repr`` of an ``int``, this raises ``ValueError`` above Python's integer
+        string conversion limit (see ``sys.set_int_max_str_digits``); arithmetic is
+        unaffected.
+        """
         return f"Ticks({self.count})"
 
     def __str__(self) -> str:

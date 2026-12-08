@@ -25,10 +25,18 @@ class NotRepresentableError(KairosError, ValueError):
         self.units = units
         denominators = ", ".join(map(str, EXACT_DENOMINATORS))
         super().__init__(
-            f"{units} of a unit is not a whole number of ticks; exact denominators are "
-            f"the divisors of {TICKS_PER_UNIT}: {denominators}"
+            f"{_printable(units)} of a unit is not a whole number of ticks; exact "
+            f"denominators are the divisors of {TICKS_PER_UNIT}: {denominators}"
         )
 
     def __reduce__(self) -> tuple[type[NotRepresentableError], tuple[Fraction]]:
         """Pickle by the original value, so the error survives crossing processes."""
         return type(self), (self.units,)
+
+
+def _printable(units: Fraction) -> str:
+    """Show *units*, or a placeholder when Python refuses to print integers that large."""
+    try:
+        return str(units)
+    except ValueError:
+        return "<fraction too large to print>"

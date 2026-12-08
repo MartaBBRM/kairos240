@@ -192,7 +192,6 @@ class TestValuesBeyondPythonsPrintingLimit:
 
     huge = 10**5000
 
-    @pytest.mark.xfail(strict=True, raises=ValueError)
     def test_an_unprintable_value_is_still_refused_as_not_representable(self) -> None:
         with pytest.raises(NotRepresentableError) as error:
             Ticks.of(1, self.huge)
