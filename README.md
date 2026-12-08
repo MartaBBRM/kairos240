@@ -54,7 +54,7 @@ And a value that cannot be exact is refused, not rounded:
 >>> Ticks.of(1, 7)
 Traceback (most recent call last):
     ...
-kairos240.NotRepresentableError: 1/7 of a unit is not a whole number of ticks; exact denominators are the divisors of 240: 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 30, 40, 48, 60, 80, 120, 240
+kairos240.NotRepresentableError: 1/7 of a unit is not a whole number of ticks at 240 ticks per unit; a fraction is exact only when its reduced denominator divides 240
 
 ```
 

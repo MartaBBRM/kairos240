@@ -36,7 +36,6 @@ class TestConstruction:
         ("numerator", "denominator", "shown"),
         [(1, 7, "1/7"), (1, 9, "1/9"), (1, 32, "1/32"), (5, 480, "1/96")],
     )
-    @pytest.mark.xfail(strict=True, raises=AssertionError)
     def test_unrepresentable_values_are_rejected_with_the_reduced_fraction(
         self, numerator: int, denominator: int, shown: str
     ) -> None:
@@ -127,7 +126,6 @@ class TestArithmetic:
         assert position // bar == 1
         assert position % bar == Ticks.of(1, 2)
 
-    @pytest.mark.xfail(strict=True, raises=AssertionError)
     def test_leaving_the_grid_raises(self) -> None:
         with pytest.raises(NotRepresentableError) as error:
             Ticks(1) / 2
@@ -208,7 +206,6 @@ class TestValuesBeyondPythonsPrintingLimit:
         yield
         sys.set_int_max_str_digits(previous)
 
-    @pytest.mark.xfail(strict=True, raises=AssertionError)
     def test_an_unprintable_value_is_still_refused_as_not_representable(self) -> None:
         with pytest.raises(NotRepresentableError) as error:
             Ticks.of(1, self.huge)

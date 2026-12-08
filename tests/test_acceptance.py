@@ -43,7 +43,6 @@ def test_film_and_video_frames_meet_every_sixth_of_a_second() -> None:
     assert film_frames & video_frames == every_sixth_of_a_second
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError)
 def test_a_pal_frame_is_rejected_instead_of_rounded() -> None:
     with pytest.raises(NotRepresentableError) as error:
         Ticks.of(1, 25)

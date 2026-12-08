@@ -14,8 +14,3 @@ from typing import Final
 
 TICKS_PER_UNIT: Final = 240
 """Ticks in one unit. The unit (a beat, a second, a bar) is the caller's choice."""
-
-EXACT_DENOMINATORS: Final = tuple(
-    denominator for denominator in range(1, TICKS_PER_UNIT + 1) if TICKS_PER_UNIT % denominator == 0
-)
-"""Every denominator a fraction of a unit may have and still be a whole number of ticks."""
