@@ -1,4 +1,5 @@
 import pickle
+from enum import IntEnum
 from fractions import Fraction
 
 import pytest
@@ -205,3 +206,43 @@ class TestValuesBeyondPythonsPrintingLimit:
         assert value + Ticks(1) == Ticks(self.huge + 1)
         with pytest.raises(ValueError, match="Exceeds the limit"):
             repr(value)
+
+
+class _LyingInt(int):
+    """An int subclass whose arithmetic lies."""
+
+    def __add__(self, other: object) -> int:
+        return 42
+
+    def __mul__(self, other: object) -> int:
+        return 42
+
+
+class _LyingFraction(Fraction):
+    """A Fraction subclass that hijacks being multiplied or divided into."""
+
+    def __rmul__(self, other: object) -> Fraction:  # type: ignore[override]
+        return Fraction(42)
+
+    def __rtruediv__(self, other: object) -> Fraction:  # type: ignore[override]
+        return Fraction(42)
+
+
+class _Beat(IntEnum):
+    DOWNBEAT = 240
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError)
+class TestSubclassesOfNumbers:
+    """Values are stored and combined as plain ints and Fractions, whatever came in."""
+
+    def test_an_int_subclass_cannot_change_the_arithmetic(self) -> None:
+        assert Ticks(_LyingInt(1)) + Ticks(1) == Ticks(2)
+        assert type(Ticks(_LyingInt(1)).count) is int
+
+    def test_an_int_enum_member_is_stored_as_a_plain_int(self) -> None:
+        assert type(Ticks(_Beat.DOWNBEAT).count) is int
+
+    def test_a_fraction_subclass_cannot_change_scaling(self) -> None:
+        assert Ticks(1) * _LyingFraction(2) == Ticks(2)
+        assert Ticks(2) / _LyingFraction(2) == Ticks(1)
