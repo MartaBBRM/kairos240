@@ -46,6 +46,7 @@ classifiers = [
 Homepage = "https://github.com/MartaBBRM/kairos240"
 Source = "https://github.com/MartaBBRM/kairos240"
 Issues = "https://github.com/MartaBBRM/kairos240/issues"
+Changelog = "https://github.com/MartaBBRM/kairos240/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
