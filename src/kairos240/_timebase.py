@@ -6,10 +6,10 @@ denominators grow as values are combined. The default grid has 240 ticks per uni
 240 = 2**4 * 3 * 5 is the smallest number divisible by 12, 15, 16 and 60, so the common
 subdivisions are exact.
 
-Every timebase is a multiple of 240, so it keeps all of those subdivisions exact and any
-value moves to a finer timebase without loss. Values the default grid cannot hold, such
-as one tick of a 960 PPQN MIDI file or a 25 fps frame with seconds as units, use a finer
-timebase.
+Every timebase is a multiple of 240, so it keeps all of those subdivisions exact. A value
+always moves without loss to a timebase whose ticks per unit is a multiple of its own.
+Values the default grid cannot hold, such as one tick of a 960 PPQN MIDI file or a 25 fps
+frame with seconds as units, use such a finer timebase.
 """
 
 from __future__ import annotations
@@ -30,7 +30,8 @@ class Timebase:
 
     Every timebase is a multiple of the default grid of 240, so halves, thirds, quarters,
     fifths, sixths, eighths, tenths, twelfths, fifteenths and sixteenths of a unit are
-    exact on all of them, and any value can move to a finer timebase without loss.
+    exact on all of them. Each preset's ticks per unit is a multiple of the one before
+    (240, 480, 960, flicks), so values move up that chain without loss.
 
     Example:
         >>> Timebase(960)

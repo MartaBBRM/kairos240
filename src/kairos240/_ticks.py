@@ -117,7 +117,8 @@ class Ticks:
     def to_timebase(self, timebase: Timebase) -> Ticks:
         """Return the same value on another timebase, exactly or not at all.
 
-        Moving to a finer timebase always works; moving to a coarser one raises
+        Moving to a timebase whose ticks per unit is a multiple of this one's always
+        works. Otherwise (a coarser timebase, or 720 from 480) it raises
         :class:`~kairos240.NotRepresentableError` when the value falls between its ticks.
 
         Example:

@@ -143,6 +143,12 @@ class TestConvertingBetweenTimebases:
     def test_moving_back_to_a_coarser_timebase_is_exact_when_the_value_fits(self) -> None:
         assert Ticks(320, timebase=PPQN_960).to_timebase(Timebase.DEFAULT) == Ticks(80)
 
+    def test_a_finer_timebase_that_is_not_a_multiple_may_refuse(self) -> None:
+        with pytest.raises(NotRepresentableError) as error:
+            Ticks(1, timebase=Timebase.PPQN_480).to_timebase(Timebase(720))
+
+        assert error.value.units == Fraction(1, 480)
+
     def test_a_value_that_does_not_fit_the_coarser_timebase_is_refused(self) -> None:
         with pytest.raises(NotRepresentableError) as error:
             Ticks(1, timebase=PPQN_960).to_timebase(Timebase.DEFAULT)

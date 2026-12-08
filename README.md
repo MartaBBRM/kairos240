@@ -74,8 +74,9 @@ pick a finer timebase.
 ## Timebases
 
 A `Timebase` says how many ticks make one unit. It is always a multiple of 240, so every
-subdivision above stays exact on every timebase, and a value can always move to a finer
-one without loss.
+subdivision above stays exact on every timebase. A value always moves without loss to a
+timebase whose ticks per unit is a multiple of its own; the presets form such a chain:
+240, 480, 960, then flicks.
 
 | Preset | Ticks per unit | For |
 |---|---|---|

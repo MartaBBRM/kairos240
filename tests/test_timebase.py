@@ -71,6 +71,11 @@ class TestPresets:
         assert Timebase.PPQN_480.ticks_per_unit == 480
         assert Timebase.PPQN_960.ticks_per_unit == 960
 
+    def test_each_preset_is_a_multiple_of_the_one_before(self) -> None:
+        assert Timebase.PPQN_480.ticks_per_unit == 2 * Timebase.DEFAULT.ticks_per_unit
+        assert Timebase.PPQN_960.ticks_per_unit == 2 * Timebase.PPQN_480.ticks_per_unit
+        assert Timebase.FLICKS.ticks_per_unit == 735_000 * Timebase.PPQN_960.ticks_per_unit
+
     def test_flicks_are_705_600_000_per_second(self) -> None:
         assert Timebase.FLICKS.ticks_per_unit == 705_600_000
 
