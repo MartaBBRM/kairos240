@@ -9,7 +9,7 @@ from typing import overload
 
 from kairos240._checks import is_exact, is_int
 from kairos240._errors import NotRepresentableError, TimebaseMismatchError
-from kairos240._timebase import Timebase
+from kairos240._timebase import TICKS_PER_UNIT, Timebase
 
 
 def _require_timebase(timebase: object) -> None:
@@ -264,7 +264,7 @@ class Ticks:
         string conversion limit (see ``sys.set_int_max_str_digits``); arithmetic is
         unaffected.
         """
-        if self.timebase == Timebase.DEFAULT:
+        if self.timebase.ticks_per_unit == TICKS_PER_UNIT:
             return f"Ticks({self.count})"
         return f"Ticks({self.count}, timebase={self.timebase!r})"
 
