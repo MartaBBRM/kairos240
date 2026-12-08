@@ -12,6 +12,9 @@ class KairosError(Exception):
 class NotRepresentableError(KairosError, ValueError):
     """A value is not a whole number of ticks, so it cannot be stored exactly."""
 
+    units: Fraction
+    """The value, in units, that could not be stored."""
+
     def __init__(self, units: Fraction) -> None:
         """Describe *units* and the denominators that would have been exact."""
         denominators = ", ".join(map(str, EXACT_DENOMINATORS))

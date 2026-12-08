@@ -1,3 +1,4 @@
+import pickle
 from fractions import Fraction
 
 import pytest
@@ -39,6 +40,17 @@ class TestConstruction:
             Ticks.of(numerator, denominator)
 
         assert str(error.value) == f"{shown} {NOT_REPRESENTABLE}"
+
+    @pytest.mark.xfail(strict=True, raises=AttributeError)
+    def test_the_error_keeps_the_value_and_survives_pickling(self) -> None:
+        with pytest.raises(NotRepresentableError) as error:
+            Ticks.of(2, 14)
+
+        restored = pickle.loads(pickle.dumps(error.value))  # noqa: S301 (our own data)
+
+        assert error.value.units == Fraction(1, 7)
+        assert restored.units == Fraction(1, 7)
+        assert str(restored) == str(error.value)
 
     def test_a_zero_denominator_is_a_zero_division(self) -> None:
         with pytest.raises(ZeroDivisionError):
