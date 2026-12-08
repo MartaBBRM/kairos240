@@ -232,7 +232,6 @@ class _Beat(IntEnum):
     DOWNBEAT = 240
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError)
 class TestSubclassesOfNumbers:
     """Values are stored and combined as plain ints and Fractions, whatever came in."""
 

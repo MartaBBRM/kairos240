@@ -48,10 +48,12 @@ class Ticks:
     """The number of ticks."""
 
     def __post_init__(self) -> None:
-        """Refuse anything that is not an int."""
+        """Refuse anything that is not an int, and store subclasses as a plain int."""
         if not _is_int(self.count):
             msg = f"tick count must be an int, got {type(self.count).__name__}"
             raise TypeError(msg)
+        # int.__index__ unwraps subclasses without calling methods they may override.
+        object.__setattr__(self, "count", int.__index__(self.count))
 
     @classmethod
     def of(cls, numerator: int, denominator: int = 1) -> Ticks:
@@ -121,7 +123,7 @@ class Ticks:
         """
         if not _is_exact(factor):
             return NotImplemented
-        return Ticks(_whole_ticks(self.to_fraction() * factor))
+        return Ticks(_whole_ticks(self.to_fraction() * Fraction(factor)))
 
     __rmul__ = __mul__
 
@@ -142,7 +144,7 @@ class Ticks:
             return Fraction(self.count, other.count)
         if not _is_exact(other):
             return NotImplemented
-        return Ticks(_whole_ticks(self.to_fraction() / other))
+        return Ticks(_whole_ticks(self.to_fraction() / Fraction(other)))
 
     def __floordiv__(self, other: Ticks) -> int:
         """Count the whole steps of *other* that fit."""
