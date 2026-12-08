@@ -4,7 +4,7 @@
 errors on a grid of 240 ticks per unit, or on any finer grid that is a multiple of 240,
 and a clear error instead of a silent guess when a value cannot be exact.
 
-> Status: early development (`0.2.0.dev0`). The API may still change.
+> Status: alpha (`0.1.0`). The API may still change before 1.0.
 
 ## The problem
 
