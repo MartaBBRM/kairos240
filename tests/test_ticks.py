@@ -101,6 +101,10 @@ class TestArithmetic:
         assert -Ticks(5) == Ticks(-5)
         assert abs(Ticks(-5)) == Ticks(5)
 
+    @pytest.mark.xfail(strict=True, raises=TypeError)
+    def test_unary_plus_returns_the_same_value(self) -> None:
+        assert +Ticks(-5) == Ticks(-5)  # type: ignore[operator]
+
     def test_multiplication_by_ints_and_fractions(self) -> None:
         assert Ticks.of(1, 8) * 3 == Ticks.of(3, 8)
         assert 3 * Ticks.of(1, 8) == Ticks.of(3, 8)
