@@ -1,4 +1,6 @@
 import pickle
+import sys
+from collections.abc import Iterator
 from enum import IntEnum
 from fractions import Fraction
 
@@ -195,6 +197,14 @@ class TestValuesBeyondPythonsPrintingLimit:
     """Python refuses to turn ints of more than 4300 digits into text, by default."""
 
     huge = 10**5000
+
+    @pytest.fixture(autouse=True)
+    def default_printing_limit(self) -> Iterator[None]:
+        # The limit is configurable (PYTHONINTMAXSTRDIGITS); pin the default for these tests.
+        previous = sys.get_int_max_str_digits()
+        sys.set_int_max_str_digits(4300)
+        yield
+        sys.set_int_max_str_digits(previous)
 
     def test_an_unprintable_value_is_still_refused_as_not_representable(self) -> None:
         with pytest.raises(NotRepresentableError) as error:
