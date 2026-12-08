@@ -5,20 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from fractions import Fraction
 from functools import total_ordering
-from typing import TypeGuard, overload
+from typing import overload
 
+from kairos240._checks import is_exact, is_int
 from kairos240._errors import NotRepresentableError, TimebaseMismatchError
 from kairos240._timebase import Timebase
-
-
-def _is_int(value: object) -> TypeGuard[int]:
-    """Ints, but not bools: a flag is not a count."""
-    return isinstance(value, int) and not isinstance(value, bool)
-
-
-def _is_exact(value: object) -> TypeGuard[int | Fraction]:
-    """Ints and Fractions are exact; floats only approximate most fractions."""
-    return _is_int(value) or isinstance(value, Fraction)
 
 
 def _whole_ticks(units: Fraction, timebase: Timebase) -> int:
@@ -64,7 +55,7 @@ class Ticks:
 
     def __post_init__(self) -> None:
         """Refuse a count that is not an int or a timebase that is not a Timebase."""
-        if not _is_int(self.count):
+        if not is_int(self.count):
             msg = f"tick count must be an int, got {type(self.count).__name__}"
             raise TypeError(msg)
         if not isinstance(self.timebase, Timebase):
@@ -87,7 +78,7 @@ class Ticks:
             >>> Ticks.of(1, 25, timebase=Timebase.FLICKS)  # a PAL frame, in flicks
             Ticks(28224000, timebase=Timebase(705600000))
         """
-        if not (_is_int(numerator) and _is_int(denominator)):
+        if not (is_int(numerator) and is_int(denominator)):
             msg = "numerator and denominator must be ints"
             raise TypeError(msg)
         return cls.from_fraction(Fraction(numerator, denominator), timebase=timebase)
@@ -103,7 +94,7 @@ class Ticks:
             >>> Ticks.from_fraction(Fraction(5, 6))
             Ticks(200)
         """
-        if not _is_exact(units):
+        if not is_exact(units):
             msg = f"expected an int or a Fraction, got {type(units).__name__}"
             raise TypeError(msg)
         return cls(_whole_ticks(Fraction(units), timebase), timebase=timebase)
@@ -138,21 +129,26 @@ class Ticks:
         if other.timebase != self.timebase:
             raise TimebaseMismatchError(self.timebase, other.timebase)
 
+    def _on_common_grid(self, other: Ticks) -> tuple[int, int]:
+        """Both counts scaled to one grid, so they compare as plain ints."""
+        return (
+            self.count * other.timebase.ticks_per_unit,
+            other.count * self.timebase.ticks_per_unit,
+        )
+
     def __eq__(self, other: object) -> bool:
         """Equal when both stand for the same moment, whatever their timebases."""
         if not isinstance(other, Ticks):
             return NotImplemented
-        return (
-            self.count * other.timebase.ticks_per_unit == other.count * self.timebase.ticks_per_unit
-        )
+        mine, theirs = self._on_common_grid(other)
+        return mine == theirs
 
     def __lt__(self, other: Ticks) -> bool:
         """Earlier than *other*, whatever their timebases."""
         if not isinstance(other, Ticks):
             return NotImplemented
-        return (
-            self.count * other.timebase.ticks_per_unit < other.count * self.timebase.ticks_per_unit
-        )
+        mine, theirs = self._on_common_grid(other)
+        return mine < theirs
 
     def __hash__(self) -> int:
         """Hash the moment, so equal values on different timebases hash equally."""
@@ -198,7 +194,7 @@ class Ticks:
             >>> beat * Fraction(2, 3)  # a quarter-note triplet, when the unit is a beat
             Ticks(160)
         """
-        if not _is_exact(factor):
+        if not is_exact(factor):
             return NotImplemented
         return self._with_count(_whole_ticks(self.to_fraction() * Fraction(factor), self.timebase))
 
@@ -221,7 +217,7 @@ class Ticks:
         """
         if isinstance(other, Ticks):
             return self.to_fraction() / other.to_fraction()
-        if not _is_exact(other):
+        if not is_exact(other):
             return NotImplemented
         return self._with_count(_whole_ticks(self.to_fraction() / Fraction(other), self.timebase))
 

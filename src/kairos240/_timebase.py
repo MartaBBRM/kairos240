@@ -17,6 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import ClassVar, Final
 
+from kairos240._checks import is_int
 from kairos240._errors import InvalidTimebaseError
 
 TICKS_PER_UNIT: Final = 240
@@ -58,7 +59,7 @@ class Timebase:
     def __post_init__(self) -> None:
         """Refuse anything that is not a positive multiple of 240."""
         value = self.ticks_per_unit
-        if not isinstance(value, int) or isinstance(value, bool):
+        if not is_int(value):
             msg = f"ticks per unit must be an int, got {type(value).__name__}"
             raise TypeError(msg)
         # pragma below: mutating `<= 0` to `<= 1` changes nothing, since 1 fails the modulo.
