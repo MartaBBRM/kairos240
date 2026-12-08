@@ -195,8 +195,8 @@ make gate           # lint, strict type checks, tests with coverage and doctests
 ```
 
 `make mutate` runs mutation testing and `make gate-matrix` runs the tests on every
-supported Python. Conventions are in [`AGENTS.md`](AGENTS.md) and the review checklist in
-[`CODE_REVIEW.md`](CODE_REVIEW.md).
+supported Python. See [`CONTRIBUTING.md`](CONTRIBUTING.md) to propose a change, and
+[`CHANGELOG.md`](CHANGELOG.md) for what changed in each release.
 
 ## License
 
