@@ -20,4 +20,5 @@ First public release.
 - `KairosError` and its subclasses `NotRepresentableError`, `TimebaseMismatchError` and
   `InvalidTimebaseError`, all also `ValueError`.
 
+[Unreleased]: https://github.com/MartaBBRM/kairos240/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/MartaBBRM/kairos240/releases/tag/v0.1.0
