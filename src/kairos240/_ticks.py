@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from functools import total_ordering
 from math import gcd
-from typing import overload
+from typing import final, overload
 
 from kairos240._checks import is_exact, is_int
 from kairos240._errors import NotRepresentableError, TimebaseMismatchError
@@ -28,6 +28,7 @@ def _whole_ticks(units: Fraction, timebase: Timebase) -> int:
     return ticks.numerator
 
 
+@final
 @total_ordering
 @dataclass(frozen=True, slots=True, eq=False)
 class Ticks:
@@ -44,6 +45,9 @@ class Ticks:
     To store a value, keep :attr:`count` and the timebase's ``ticks_per_unit``: both are
     plain ``int`` values. Pickles name the private module ``kairos240._ticks`` and are
     not guaranteed to load across versions before 1.0.
+
+    The class is final: arithmetic returns plain ``Ticks``, so a subclass would not
+    survive it.
 
     Example:
         >>> third = Ticks.of(1, 3)
