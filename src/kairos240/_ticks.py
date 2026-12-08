@@ -127,8 +127,9 @@ class Ticks:
 
         Example:
             >>> from fractions import Fraction
-            >>> Ticks.of(1, 4) * Fraction(2, 3)  # a triplet of a quarter
-            Ticks(40)
+            >>> beat = Ticks.of(1)
+            >>> beat * Fraction(2, 3)  # a quarter-note triplet, when the unit is a beat
+            Ticks(160)
         """
         if not _is_exact(factor):
             return NotImplemented
