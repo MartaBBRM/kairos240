@@ -1,13 +1,15 @@
-"""The timebase shared by every Kairos value.
+"""Timebases: how many ticks make one unit.
 
-Kairos stores time as one int on a fixed grid of 240 ticks per unit, not as arbitrary
-Fractions: an int stays compact, compares and hashes fast and is closed under addition,
-while Fraction denominators grow as values are combined. 240 = 2**4 * 3 * 5 is the
-smallest number divisible by 12, 15, 16 and 60, so the common subdivisions are exact.
+Kairos stores time as one int on a fixed grid, not as arbitrary Fractions: an int stays
+compact, compares and hashes fast and is closed under addition, while Fraction
+denominators grow as values are combined. The default grid has 240 ticks per unit;
+240 = 2**4 * 3 * 5 is the smallest number divisible by 12, 15, 16 and 60, so the common
+subdivisions are exact.
 
-Known gaps, by design: sevenths, ninths and thirty-seconds of the unit, and 25 fps with a
-one-second unit. A configurable timebase would be an additive extension, worth adding
-only once a real use case needs it.
+Every timebase is a multiple of 240, so it keeps all of those subdivisions exact and any
+value moves to a finer timebase without loss. Values the default grid cannot hold, such
+as one tick of a 960 PPQN MIDI file or a 25 fps frame with seconds as units, use a finer
+timebase.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ from typing import ClassVar, Final
 from kairos240._errors import InvalidTimebaseError
 
 TICKS_PER_UNIT: Final = 240
-"""Ticks in one unit. The unit (a beat, a second, a bar) is the caller's choice."""
+"""Ticks per unit on the default timebase; every timebase is a multiple of it."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,8 +48,9 @@ class Timebase:
     """960 ticks per quarter note, a common MIDI resolution."""
 
     FLICKS: ClassVar[Timebase]
-    """705,600,000 ticks per second: 24, 25, 30, 48, 50, 60, 90, 100, 120 and 144 frames per
-    second and audio sample rates from 8 kHz to 192 kHz all land on whole ticks."""
+    """705,600,000 ticks per second: frames at 24, 25, 30, 48, 50, 60, 90, 100, 120 and 144
+    fps and at 23.976, 29.97 and 59.94 fps, and audio sample rates from 8 kHz to 192 kHz,
+    all last a whole number of ticks."""
 
     ticks_per_unit: int
     """The number of ticks in one unit."""

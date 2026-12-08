@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 import pytest
 
 from kairos240 import TICKS_PER_UNIT, InvalidTimebaseError, Timebase
@@ -96,3 +98,15 @@ class TestPresets:
     )
     def test_flicks_hold_every_common_frame_and_sample_rate(self, rate: int) -> None:
         assert Timebase.FLICKS.ticks_per_unit % rate == 0
+
+    @pytest.mark.parametrize(
+        ("numerator", "denominator", "ticks"),
+        [(1001, 24_000, 29_429_400), (1001, 30_000, 23_543_520), (1001, 60_000, 11_771_760)],
+        ids=["23.976 fps", "29.97 fps", "59.94 fps"],
+    )
+    def test_flicks_hold_frames_at_the_1001_rates(
+        self, numerator: int, denominator: int, ticks: int
+    ) -> None:
+        frame = Fraction(numerator, denominator) * Timebase.FLICKS.ticks_per_unit
+
+        assert frame == ticks
