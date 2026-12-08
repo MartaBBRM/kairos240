@@ -139,20 +139,37 @@ It also started as an exploration of number bases beyond ten.
   it divides, e.g. 96 PPQN on 480.
 - **Rhythm games**: judging whether a hit landed on a triplet or a sixteenth without an
   epsilon.
-- **Fixed-step loops**: 60, 120 or 144 updates per second, counted exactly.
+- **Fixed-step loops**: 60 or 120 updates per second on the default timebase, 144 on
+  flicks, counted exactly.
 - **Animation and video**: frame positions at mixed frame rates, 29.97 fps included, on
   flicks.
-- **Audio**: sample positions at 44.1 and 48 kHz on the same timeline as video frames.
+- **Audio**: sample positions at 44.1 and 48 kHz on flicks, on the same timeline as
+  video frames.
 
 ```python
 >>> Ticks.of(1, 96, timebase=Timebase.PPQN_480).count  # one tick of a 96 PPQN file
 5
+>>> Ticks.of(1, 120).count  # one update at 120 Hz, on the default timebase
+2
+>>> Ticks.of(1, 144, timebase=Timebase.FLICKS).count  # one update at 144 Hz
+4900000
 >>> Ticks.of(1001, 30_000, timebase=Timebase.FLICKS).count  # one 29.97 fps frame
 23543520
+>>> Ticks.of(1, 44_100, timebase=Timebase.FLICKS).count  # one sample at 44.1 kHz
+16000
+>>> Ticks.of(1, 48_000, timebase=Timebase.FLICKS).count  # one sample at 48 kHz
+14700
 
 ```
 
-Need septuplets? Pick a timebase divisible by 7, such as `Timebase(1680)`.
+The default timebase refuses what it cannot hold exactly: `Ticks.of(1, 144)` raises
+`NotRepresentableError`. Need septuplets? Pick a timebase divisible by 7:
+
+```python
+>>> Ticks.of(1, 7, timebase=Timebase(1680)).count  # one septuplet
+240
+
+```
 
 Not for: dates, time zones or measuring how long something took. Use `datetime` and
 `time.perf_counter()` for those.
