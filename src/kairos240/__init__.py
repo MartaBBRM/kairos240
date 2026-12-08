@@ -1,5 +1,14 @@
-"""Kairos: exact time in ticks of 1/240."""
+"""Kairos: exact time in ticks of 1/240.
+
+Binary floating point cannot store a third, a fifth or a tenth exactly, so timelines
+built on floats drift. Kairos counts time in whole ticks of 1/240 of a unit, which makes
+every fraction whose denominator divides 240 exact, and refuses everything else instead
+of rounding it.
+"""
+
+from kairos240._errors import KairosError, NotRepresentableError
+from kairos240._ticks import TICKS_PER_UNIT, Ticks
 
 __version__ = "0.1.0.dev0"
 
-__all__ = ["__version__"]
+__all__ = ["TICKS_PER_UNIT", "KairosError", "NotRepresentableError", "Ticks", "__version__"]

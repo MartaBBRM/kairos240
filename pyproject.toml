@@ -92,6 +92,7 @@ branch = true
 source = ["src"]
 
 [tool.coverage.report]
+exclude_also = ["raise NotImplementedError", "@overload", "if TYPE_CHECKING:"]
 fail_under = 95
 show_missing = true
 skip_covered = true
