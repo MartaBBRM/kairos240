@@ -105,6 +105,15 @@ class Ticks:
             return NotImplemented
         return Ticks(self.count - other.count)
 
+    def __pos__(self) -> Ticks:
+        """Return the value unchanged, as ``+x`` does for numbers.
+
+        Example:
+            >>> +Ticks(-5)
+            Ticks(-5)
+        """
+        return self
+
     def __neg__(self) -> Ticks:
         """Negate."""
         return Ticks(-self.count)
