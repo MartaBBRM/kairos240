@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from typing import ClassVar, Final
 
 from kairos240._checks import is_int
-from kairos240._errors import InvalidTimebaseError
+from kairos240._errors import InvalidTimebaseError, printable
 
 TICKS_PER_UNIT: Final = 240
 """Ticks per unit on the default timebase; every timebase is a multiple of it."""
@@ -66,7 +66,7 @@ class Timebase:
         if value <= 0 or value % TICKS_PER_UNIT:  # pragma: no mutate
             msg = (
                 f"a timebase must be a positive multiple of {TICKS_PER_UNIT} ticks per unit, "
-                f"got {value}"
+                f"got {printable(value)}"
             )
             raise InvalidTimebaseError(msg)
         # int.__index__ unwraps subclasses without calling methods they may override.

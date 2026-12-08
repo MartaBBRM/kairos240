@@ -217,7 +217,6 @@ class TestValuesBeyondPythonsPrintingLimit:
         yield
         sys.set_int_max_str_digits(previous)
 
-    @pytest.mark.xfail(strict=True, raises=AssertionError)
     def test_an_unprintable_value_is_still_refused_as_not_representable(self) -> None:
         with pytest.raises(NotRepresentableError) as error:
             Ticks.of(1, self.huge)
@@ -225,7 +224,6 @@ class TestValuesBeyondPythonsPrintingLimit:
         assert error.value.units == Fraction(1, self.huge)
         assert str(error.value) == f"<number too large to print> {NOT_REPRESENTABLE}"
 
-    @pytest.mark.xfail(strict=True, raises=ValueError)
     def test_an_unprintable_timebase_is_refused_as_invalid(self) -> None:
         with pytest.raises(InvalidTimebaseError) as error:
             Timebase(self.huge + 1)
@@ -235,7 +233,6 @@ class TestValuesBeyondPythonsPrintingLimit:
             "got <number too large to print>"
         )
 
-    @pytest.mark.xfail(strict=True, raises=ValueError)
     def test_an_unprintably_fine_timebase_still_explains_an_off_grid_value(self) -> None:
         timebase = Timebase(240 * self.huge)
 
@@ -248,7 +245,6 @@ class TestValuesBeyondPythonsPrintingLimit:
             "<number too large to print>"
         )
 
-    @pytest.mark.xfail(strict=True, raises=ValueError)
     def test_an_unprintably_fine_timebase_still_explains_a_mismatch(self) -> None:
         timebase = Timebase(240 * self.huge)
 

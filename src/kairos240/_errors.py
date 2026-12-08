@@ -31,9 +31,9 @@ class NotRepresentableError(KairosError, ValueError):
         """Describe *units* and the rule that makes a value exact on *timebase*."""
         self.units = units
         self.timebase = timebase
-        ticks = timebase.ticks_per_unit
+        ticks = printable(timebase.ticks_per_unit)
         super().__init__(
-            f"{_printable(units)} of a unit is not a whole number of ticks at {ticks} ticks "
+            f"{printable(units)} of a unit is not a whole number of ticks at {ticks} ticks "
             f"per unit; a fraction is exact only when its reduced denominator divides {ticks}"
         )
 
@@ -42,12 +42,12 @@ class NotRepresentableError(KairosError, ValueError):
         return type(self), (self.units, self.timebase)
 
 
-def _printable(units: Fraction) -> str:
-    """Show *units*, or a placeholder when Python refuses to print integers that large."""
+def printable(number: int | Fraction) -> str:
+    """Show *number*, or a placeholder when Python refuses to print integers that large."""
     try:
-        return str(units)
+        return str(number)
     except ValueError:
-        return "<fraction too large to print>"
+        return "<number too large to print>"
 
 
 class TimebaseMismatchError(KairosError, ValueError):
@@ -60,8 +60,9 @@ class TimebaseMismatchError(KairosError, ValueError):
         """Name both timebases and how to reconcile them."""
         self.timebases = (left, right)
         super().__init__(
-            f"cannot combine values at {left.ticks_per_unit} and {right.ticks_per_unit} "
-            "ticks per unit; convert one with .to_timebase() first"
+            f"cannot combine values at {printable(left.ticks_per_unit)} and "
+            f"{printable(right.ticks_per_unit)} ticks per unit; "
+            "convert one with .to_timebase() first"
         )
 
     def __reduce__(self) -> tuple[type[TimebaseMismatchError], tuple[Timebase, Timebase]]:
