@@ -141,26 +141,23 @@ class Ticks:
         if other.timebase != self.timebase:
             raise TimebaseMismatchError(self.timebase, other.timebase)
 
-    def _on_common_grid(self, other: Ticks) -> tuple[int, int]:
-        """Both counts scaled to one grid, so they compare as plain ints."""
-        return (
-            self.count * other.timebase.ticks_per_unit,
-            other.count * self.timebase.ticks_per_unit,
-        )
-
+    # __eq__ and __lt__ cross-multiply inline: a shared helper returning a tuple cost
+    # about a third of each comparison.
     def __eq__(self, other: object) -> bool:
         """Equal when both stand for the same moment, whatever their timebases."""
         if not isinstance(other, Ticks):
             return NotImplemented
-        mine, theirs = self._on_common_grid(other)
-        return mine == theirs
+        return (
+            self.count * other.timebase.ticks_per_unit == other.count * self.timebase.ticks_per_unit
+        )
 
     def __lt__(self, other: Ticks) -> bool:
         """Earlier than *other*, whatever their timebases."""
         if not isinstance(other, Ticks):
             return NotImplemented
-        mine, theirs = self._on_common_grid(other)
-        return mine < theirs
+        return (
+            self.count * other.timebase.ticks_per_unit < other.count * self.timebase.ticks_per_unit
+        )
 
     def __hash__(self) -> int:
         """Hash the moment, so equal values on different timebases hash equally."""
