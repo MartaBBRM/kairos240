@@ -144,23 +144,17 @@ class TestConvertingBetweenTimebases:
         assert error.value.timebase == Timebase.DEFAULT
 
 
-_RED = pytest.mark.xfail(strict=True, raises=AttributeError)
-
-
 class TestTheTimebaseArgument:
     @pytest.mark.parametrize(
         "build",
         [
             pytest.param(lambda timebase: Ticks(1, timebase=timebase), id="Ticks"),
-            pytest.param(lambda timebase: Ticks.of(1, 3, timebase=timebase), id="of", marks=_RED),
+            pytest.param(lambda timebase: Ticks.of(1, 3, timebase=timebase), id="of"),
             pytest.param(
                 lambda timebase: Ticks.from_fraction(Fraction(1, 3), timebase=timebase),
                 id="from_fraction",
-                marks=_RED,
             ),
-            pytest.param(
-                lambda timebase: Ticks(1).to_timebase(timebase), id="to_timebase", marks=_RED
-            ),
+            pytest.param(lambda timebase: Ticks(1).to_timebase(timebase), id="to_timebase"),
         ],
     )
     def test_must_be_a_timebase_on_every_entry_point(

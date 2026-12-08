@@ -12,6 +12,13 @@ from kairos240._errors import NotRepresentableError, TimebaseMismatchError
 from kairos240._timebase import Timebase
 
 
+def _require_timebase(timebase: object) -> None:
+    """Refuse anything that is not a Timebase, with a message that says so."""
+    if not isinstance(timebase, Timebase):
+        msg = f"timebase must be a Timebase, got {type(timebase).__name__}"
+        raise TypeError(msg)
+
+
 def _whole_ticks(units: Fraction, timebase: Timebase) -> int:
     """Convert units to ticks, refusing anything that falls between two ticks."""
     ticks = units * timebase.ticks_per_unit
@@ -58,9 +65,7 @@ class Ticks:
         if not is_int(self.count):
             msg = f"tick count must be an int, got {type(self.count).__name__}"
             raise TypeError(msg)
-        if not isinstance(self.timebase, Timebase):
-            msg = f"timebase must be a Timebase, got {type(self.timebase).__name__}"
-            raise TypeError(msg)
+        _require_timebase(self.timebase)
         # int.__index__ unwraps subclasses without calling methods they may override.
         object.__setattr__(self, "count", int.__index__(self.count))
 
@@ -97,6 +102,7 @@ class Ticks:
         if not is_exact(units):
             msg = f"expected an int or a Fraction, got {type(units).__name__}"
             raise TypeError(msg)
+        _require_timebase(timebase)
         return cls(_whole_ticks(Fraction(units), timebase), timebase=timebase)
 
     def to_fraction(self) -> Fraction:
