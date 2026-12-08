@@ -6,7 +6,14 @@ from fractions import Fraction
 
 import pytest
 
-from kairos240 import TICKS_PER_UNIT, NotRepresentableError, Ticks
+from kairos240 import (
+    TICKS_PER_UNIT,
+    InvalidTimebaseError,
+    NotRepresentableError,
+    Ticks,
+    Timebase,
+    TimebaseMismatchError,
+)
 
 NOT_REPRESENTABLE = (
     "of a unit is not a whole number of ticks at 240 ticks per unit; a fraction is exact "
@@ -210,12 +217,48 @@ class TestValuesBeyondPythonsPrintingLimit:
         yield
         sys.set_int_max_str_digits(previous)
 
+    @pytest.mark.xfail(strict=True, raises=AssertionError)
     def test_an_unprintable_value_is_still_refused_as_not_representable(self) -> None:
         with pytest.raises(NotRepresentableError) as error:
             Ticks.of(1, self.huge)
 
         assert error.value.units == Fraction(1, self.huge)
-        assert str(error.value) == f"<fraction too large to print> {NOT_REPRESENTABLE}"
+        assert str(error.value) == f"<number too large to print> {NOT_REPRESENTABLE}"
+
+    @pytest.mark.xfail(strict=True, raises=ValueError)
+    def test_an_unprintable_timebase_is_refused_as_invalid(self) -> None:
+        with pytest.raises(InvalidTimebaseError) as error:
+            Timebase(self.huge + 1)
+
+        assert str(error.value) == (
+            "a timebase must be a positive multiple of 240 ticks per unit, "
+            "got <number too large to print>"
+        )
+
+    @pytest.mark.xfail(strict=True, raises=ValueError)
+    def test_an_unprintably_fine_timebase_still_explains_an_off_grid_value(self) -> None:
+        timebase = Timebase(240 * self.huge)
+
+        with pytest.raises(NotRepresentableError) as error:
+            Ticks.of(1, 7, timebase=timebase)
+
+        assert str(error.value) == (
+            "1/7 of a unit is not a whole number of ticks at <number too large to print> "
+            "ticks per unit; a fraction is exact only when its reduced denominator divides "
+            "<number too large to print>"
+        )
+
+    @pytest.mark.xfail(strict=True, raises=ValueError)
+    def test_an_unprintably_fine_timebase_still_explains_a_mismatch(self) -> None:
+        timebase = Timebase(240 * self.huge)
+
+        with pytest.raises(TimebaseMismatchError) as error:
+            Ticks(1) + Ticks(1, timebase=timebase)
+
+        assert str(error.value) == (
+            "cannot combine values at 240 and <number too large to print> ticks per unit; "
+            "convert one with .to_timebase() first"
+        )
 
     def test_printing_ticks_follows_the_same_limit_as_printing_ints(self) -> None:
         value = Ticks(self.huge)
