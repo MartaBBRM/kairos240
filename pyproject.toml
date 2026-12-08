@@ -1,25 +1,51 @@
 [project]
 name = "kairos240"
 dynamic = ["version"]
-description = "Exact time in ticks of 1/240: thirds, fifths and sixteenths without rounding errors."
+description = "Exact time in whole ticks: thirds, fifths and sixteenths without rounding errors, on a grid of 240 ticks per unit or any multiple of it."
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Marta Błahuta" }]
 requires-python = ">=3.11"
 dependencies = []
-keywords = ["time", "timeline", "fractions", "exact arithmetic", "music", "animation", "base-240"]
+keywords = [
+    "animation",
+    "base-240",
+    "exact arithmetic",
+    "flicks",
+    "fractions",
+    "frame rate",
+    "midi",
+    "music",
+    "ppqn",
+    "rational",
+    "rhythm game",
+    "ticks",
+    "time",
+    "timebase",
+    "timeline",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Topic :: Games/Entertainment",
     "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Multimedia :: Sound/Audio :: MIDI",
+    "Topic :: Multimedia :: Video",
     "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
+
+[project.urls]
+Homepage = "https://github.com/MartaBBRM/kairos240"
+Source = "https://github.com/MartaBBRM/kairos240"
+Issues = "https://github.com/MartaBBRM/kairos240/issues"
 
 [dependency-groups]
 dev = [
