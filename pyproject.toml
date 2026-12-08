@@ -2,6 +2,7 @@
 name = "kairos240"
 dynamic = ["version"]
 description = "Exact time in ticks of 1/240: thirds, fifths and sixteenths without rounding errors."
+readme = "README.md"
 license = "MIT"
 authors = [{ name = "Marta Błahuta" }]
 requires-python = ">=3.11"
@@ -82,8 +83,8 @@ explicit_package_bases = true
 # --- pytest -----------------------------------------------------------------
 
 [tool.pytest.ini_options]
-testpaths = ["src", "tests"]
-addopts = ["--doctest-modules", "--import-mode=importlib", "--strict-markers"]
+testpaths = ["src", "tests", "README.md"]
+addopts = ["--doctest-modules", "--doctest-glob=README.md", "--import-mode=importlib", "--strict-markers"]
 xfail_strict = true
 
 # --- coverage ---------------------------------------------------------------
