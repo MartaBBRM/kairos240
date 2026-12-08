@@ -212,9 +212,10 @@ make gate           # lint, strict type checks, tests with coverage and doctests
 ```
 
 `make mutate` runs mutation testing and `make gate-matrix` runs the tests on every
-supported Python. See [`CONTRIBUTING.md`](CONTRIBUTING.md) to propose a change, and
-[`CHANGELOG.md`](CHANGELOG.md) for what changed in each release.
+supported Python. To propose a change, see
+[`CONTRIBUTING.md`](https://github.com/MartaBBRM/kairos240/blob/main/CONTRIBUTING.md). For what changed in each
+release, see [`CHANGELOG.md`](https://github.com/MartaBBRM/kairos240/blob/main/CHANGELOG.md).
 
 ## License
 
-[MIT](LICENSE) © 2026 Marta Błahuta
+[MIT](https://github.com/MartaBBRM/kairos240/blob/main/LICENSE) © 2026 Marta Błahuta
