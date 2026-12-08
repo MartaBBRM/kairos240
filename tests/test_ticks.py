@@ -185,3 +185,24 @@ class TestValueBehaviour:
         ticks = Ticks(1)
         with pytest.raises(AttributeError):
             ticks.count = 2  # type: ignore[misc]
+
+
+class TestValuesBeyondPythonsPrintingLimit:
+    """Python refuses to turn ints of more than 4300 digits into text, by default."""
+
+    huge = 10**5000
+
+    @pytest.mark.xfail(strict=True, raises=ValueError)
+    def test_an_unprintable_value_is_still_refused_as_not_representable(self) -> None:
+        with pytest.raises(NotRepresentableError) as error:
+            Ticks.of(1, self.huge)
+
+        assert error.value.units == Fraction(1, self.huge)
+        assert str(error.value) == f"<fraction too large to print> {NOT_REPRESENTABLE}"
+
+    def test_printing_ticks_follows_the_same_limit_as_printing_ints(self) -> None:
+        value = Ticks(self.huge)
+
+        assert value + Ticks(1) == Ticks(self.huge + 1)
+        with pytest.raises(ValueError, match="Exceeds the limit"):
+            repr(value)
