@@ -8,8 +8,6 @@ from hypothesis import strategies as st
 
 from kairos240 import TICKS_PER_UNIT, NotRepresentableError, Ticks
 
-pytestmark = pytest.mark.xfail(strict=True, raises=NotImplementedError)
-
 DIVISORS_OF_240 = (1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 30, 40, 48, 60, 80, 120, 240)
 
 counts = st.integers(min_value=-(10**30), max_value=10**30)

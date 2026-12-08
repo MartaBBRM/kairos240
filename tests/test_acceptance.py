@@ -4,8 +4,6 @@ import pytest
 
 from kairos240 import NotRepresentableError, Ticks
 
-pytestmark = pytest.mark.xfail(strict=True, raises=NotImplementedError)
-
 
 def test_stepping_by_tenths_lands_exactly_where_floats_drift() -> None:
     float_position = 0.0

@@ -7,7 +7,8 @@ of rounding it.
 """
 
 from kairos240._errors import KairosError, NotRepresentableError
-from kairos240._ticks import TICKS_PER_UNIT, Ticks
+from kairos240._ticks import Ticks
+from kairos240._timebase import TICKS_PER_UNIT
 
 __version__ = "0.1.0.dev0"
 

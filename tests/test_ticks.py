@@ -4,8 +4,6 @@ import pytest
 
 from kairos240 import TICKS_PER_UNIT, NotRepresentableError, Ticks
 
-pytestmark = pytest.mark.xfail(strict=True, raises=NotImplementedError)
-
 NOT_REPRESENTABLE = (
     "of a unit is not a whole number of ticks; exact denominators are the divisors of "
     "240: 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 30, 40, 48, 60, 80, 120, 240"
@@ -130,15 +128,19 @@ class TestArithmetic:
         with pytest.raises(TypeError):
             Ticks(1) * other  # type: ignore[operator]
         with pytest.raises(TypeError):
-            other * Ticks(1)  # type: ignore[operator]
+            other * Ticks(1)  # type: ignore[arg-type]
         with pytest.raises(TypeError):
             Ticks(1) / other  # type: ignore[operator]
 
-    def test_ticks_are_not_added_to_plain_numbers(self) -> None:
+    def test_ticks_only_add_up_and_divide_into_steps_with_ticks(self) -> None:
         with pytest.raises(TypeError):
             Ticks(1) + 1  # type: ignore[operator]
         with pytest.raises(TypeError):
             Ticks(1) - 1  # type: ignore[operator]
+        with pytest.raises(TypeError):
+            Ticks(1) // 1  # type: ignore[operator]
+        with pytest.raises(TypeError):
+            Ticks(1) % 1  # type: ignore[operator]
         with pytest.raises(TypeError):
             divmod(Ticks(1), 1)  # type: ignore[operator]
 
