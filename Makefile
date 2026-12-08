@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := gate
-PYTHONS := 3.11 3.12 3.13
+PYTHONS := 3.11 3.12 3.13 3.14
 
 .PHONY: gate lint typecheck test format gate-matrix mutate install-hooks
 
