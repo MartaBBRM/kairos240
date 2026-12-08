@@ -57,6 +57,7 @@ class TestConstruction:
 
         assert error.value.units == Fraction(1, 7)
         assert restored.units == Fraction(1, 7)
+        assert restored.timebase == Timebase.DEFAULT
         assert str(restored) == str(error.value)
 
     def test_a_zero_denominator_is_a_zero_division(self) -> None:

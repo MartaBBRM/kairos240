@@ -132,6 +132,7 @@ class TestMixingTimebases:
 
         restored = pickle.loads(pickle.dumps(error.value))  # noqa: S301 (our own data)
 
+        assert restored.timebases == (Timebase.DEFAULT, PPQN_960)
         assert str(restored) == MISMATCH
 
 
