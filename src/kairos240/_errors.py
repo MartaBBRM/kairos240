@@ -14,6 +14,10 @@ class KairosError(Exception):
     """Base class for every error Kairos raises on purpose."""
 
 
+class InvalidTimebaseError(KairosError, ValueError):
+    """A timebase must be a positive multiple of 240 ticks per unit."""
+
+
 class NotRepresentableError(KairosError, ValueError):
     """A value is not a whole number of ticks, so it cannot be stored exactly."""
 

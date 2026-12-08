@@ -10,7 +10,24 @@ one-second unit. A configurable timebase would be an additive extension, worth a
 only once a real use case needs it.
 """
 
+from dataclasses import dataclass
 from typing import Final
 
 TICKS_PER_UNIT: Final = 240
 """Ticks in one unit. The unit (a beat, a second, a bar) is the caller's choice."""
+
+
+@dataclass(frozen=True, slots=True)
+class Timebase:
+    """How many ticks make one unit: always a positive multiple of 240."""
+
+    ticks_per_unit: int
+    """The number of ticks in one unit."""
+
+    def __post_init__(self) -> None:
+        """Refuse anything that is not a positive multiple of 240."""
+        raise NotImplementedError
+
+    def __repr__(self) -> str:
+        """Return code that rebuilds this timebase."""
+        raise NotImplementedError
