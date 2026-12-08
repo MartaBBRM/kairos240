@@ -80,6 +80,8 @@ class Ticks:
     ) -> Ticks:
         """Build the value numerator/denominator of a unit, read like a fraction.
 
+        A zero denominator raises ``ZeroDivisionError``, as ``Fraction`` does.
+
         Example:
             >>> Ticks.of(3, 16)
             Ticks(45)
