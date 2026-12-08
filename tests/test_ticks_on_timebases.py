@@ -64,9 +64,15 @@ class TestComparingAcrossTimebases:
         assert hash(Ticks(240)) == hash(Ticks(960, timebase=PPQN_960))
         assert Ticks(1) != Ticks(1, timebase=PPQN_960)
 
-    def test_a_value_hashes_like_the_fraction_it_stands_for(self) -> None:
-        assert hash(Ticks(80)) == hash(Fraction(1, 3))
-        assert hash(Ticks(320, timebase=PPQN_960)) == hash(Fraction(1, 3))
+    def test_zero_and_negative_values_hash_alike_on_any_timebase(self) -> None:
+        assert hash(Ticks(0)) == hash(Ticks(0, timebase=Timebase.FLICKS))
+        assert hash(Ticks(-80)) == hash(Ticks(-320, timebase=PPQN_960))
+
+    def test_values_a_float_cannot_tell_apart_still_hash_apart(self) -> None:
+        # Pins that hashing stays in exact ints: 2**60 + 1 and 2**60 + 3 are one float.
+        assert hash(Ticks(2**60 + 1)) != hash(Ticks(2**60 + 3))
+        coarse, finer = Timebase(240 * (2**60 + 1)), Timebase(240 * (2**60 + 3))
+        assert hash(Ticks(1, timebase=coarse)) != hash(Ticks(1, timebase=finer))
 
     def test_order_follows_the_moment_not_the_count(self) -> None:
         assert Ticks(1, timebase=PPQN_960) < Ticks(1)

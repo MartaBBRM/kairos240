@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from fractions import Fraction
 from functools import total_ordering
+from math import gcd
 from typing import overload
 
 from kairos240._checks import is_exact, is_int
@@ -160,8 +161,14 @@ class Ticks:
         )
 
     def __hash__(self) -> int:
-        """Hash the moment, so equal values on different timebases hash equally."""
-        return hash(self.to_fraction())
+        """Hash the moment, so equal values on different timebases hash equally.
+
+        The reduced pair (numerator, denominator) names the moment on any timebase,
+        without building a Fraction.
+        """
+        ticks_per_unit = self.timebase.ticks_per_unit
+        common = gcd(self.count, ticks_per_unit)
+        return hash((self.count // common, ticks_per_unit // common))
 
     def __add__(self, other: Ticks) -> Ticks:
         """Add two values on the same timebase."""
