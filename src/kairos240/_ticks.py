@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import TypeGuard, overload
 
@@ -51,6 +51,9 @@ class Ticks:
     count: int
     """The number of ticks."""
 
+    timebase: Timebase = field(default=Timebase.DEFAULT, kw_only=True)
+    """How many ticks make one unit."""
+
     def __post_init__(self) -> None:
         """Refuse anything that is not an int, and store subclasses as a plain int."""
         if not _is_int(self.count):
@@ -58,9 +61,13 @@ class Ticks:
             raise TypeError(msg)
         # int.__index__ unwraps subclasses without calling methods they may override.
         object.__setattr__(self, "count", int.__index__(self.count))
+        if self.timebase != Timebase.DEFAULT:
+            raise NotImplementedError
 
     @classmethod
-    def of(cls, numerator: int, denominator: int = 1) -> Ticks:
+    def of(
+        cls, numerator: int, denominator: int = 1, *, timebase: Timebase = Timebase.DEFAULT
+    ) -> Ticks:
         """Build the value numerator/denominator of a unit, read like a fraction.
 
         Example:
@@ -72,10 +79,12 @@ class Ticks:
         if not (_is_int(numerator) and _is_int(denominator)):
             msg = "numerator and denominator must be ints"
             raise TypeError(msg)
-        return cls.from_fraction(Fraction(numerator, denominator))
+        return cls.from_fraction(Fraction(numerator, denominator), timebase=timebase)
 
     @classmethod
-    def from_fraction(cls, units: int | Fraction) -> Ticks:
+    def from_fraction(
+        cls, units: int | Fraction, *, timebase: Timebase = Timebase.DEFAULT
+    ) -> Ticks:
         """Build a value from an exact number of units.
 
         Example:
@@ -86,6 +95,8 @@ class Ticks:
         if not _is_exact(units):
             msg = f"expected an int or a Fraction, got {type(units).__name__}"
             raise TypeError(msg)
+        if timebase != Timebase.DEFAULT:
+            raise NotImplementedError
         return cls(_whole_ticks(Fraction(units)))
 
     def to_fraction(self) -> Fraction:
@@ -96,6 +107,10 @@ class Ticks:
             Fraction(1, 3)
         """
         return Fraction(self.count, TICKS_PER_UNIT)
+
+    def to_timebase(self, timebase: Timebase) -> Ticks:
+        """Return the same value on another timebase, exactly or not at all."""
+        raise NotImplementedError
 
     def __add__(self, other: Ticks) -> Ticks:
         """Add two values."""

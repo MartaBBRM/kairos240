@@ -6,7 +6,12 @@ every fraction whose denominator divides 240 exact, and refuses everything else 
 of rounding it.
 """
 
-from kairos240._errors import InvalidTimebaseError, KairosError, NotRepresentableError
+from kairos240._errors import (
+    InvalidTimebaseError,
+    KairosError,
+    NotRepresentableError,
+    TimebaseMismatchError,
+)
 from kairos240._ticks import Ticks
 from kairos240._timebase import TICKS_PER_UNIT, Timebase
 
@@ -19,11 +24,12 @@ __all__ = [
     "NotRepresentableError",
     "Ticks",
     "Timebase",
+    "TimebaseMismatchError",
     "__version__",
 ]
 
 # Report errors as `kairos240.X` in tracebacks rather than `kairos240._errors.X`.
 # (Only the exceptions: renaming Ticks would hide its methods' doctests from pytest.)
-for _error in (KairosError, InvalidTimebaseError, NotRepresentableError):
+for _error in (KairosError, InvalidTimebaseError, NotRepresentableError, TimebaseMismatchError):
     _error.__module__ = __name__
 del _error

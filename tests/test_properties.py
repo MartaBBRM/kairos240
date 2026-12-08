@@ -3,10 +3,10 @@
 from fractions import Fraction
 
 import pytest
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from kairos240 import TICKS_PER_UNIT, NotRepresentableError, Ticks
+from kairos240 import TICKS_PER_UNIT, NotRepresentableError, Ticks, Timebase
 
 DIVISORS_OF_240 = (1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 30, 40, 48, 60, 80, 120, 240)
 
@@ -122,3 +122,55 @@ def test_repr_evaluates_back_to_the_same_value(value: Ticks) -> None:
 @given(counts)
 def test_equal_values_built_differently_hash_equally(count: int) -> None:
     assert hash(Ticks(count)) == hash(Ticks.from_fraction(Fraction(count, TICKS_PER_UNIT)))
+
+
+timebases = st.builds(
+    Timebase, st.integers(min_value=1, max_value=10**6).map(lambda k: k * TICKS_PER_UNIT)
+)
+ticks_on_any_timebase = st.builds(Ticks, counts, timebase=timebases)
+refinements = st.integers(min_value=1, max_value=1000)
+
+
+@pytest.mark.xfail(strict=True, raises=NotImplementedError)
+@settings(report_multiple_bugs=False)
+@given(ticks_on_any_timebase)
+def test_fraction_round_trip_on_any_timebase(value: Ticks) -> None:
+    assert Ticks.from_fraction(value.to_fraction(), timebase=value.timebase) == value
+
+
+@pytest.mark.xfail(strict=True, raises=NotImplementedError)
+@settings(report_multiple_bugs=False)
+@given(ticks_on_any_timebase, refinements)
+def test_a_finer_timebase_holds_the_same_moment(value: Ticks, k: int) -> None:
+    finer = Timebase(value.timebase.ticks_per_unit * k)
+
+    assert value.to_timebase(finer) == value
+    assert value.to_timebase(finer).to_timebase(value.timebase) == value
+    assert hash(value.to_timebase(finer)) == hash(value)
+
+
+@pytest.mark.xfail(strict=True, raises=NotImplementedError)
+@settings(report_multiple_bugs=False)
+@given(ticks, timebases)
+def test_every_value_on_the_default_grid_fits_every_timebase(
+    value: Ticks, timebase: Timebase
+) -> None:
+    assert value.to_timebase(timebase).to_fraction() == value.to_fraction()
+
+
+@pytest.mark.xfail(strict=True, raises=NotImplementedError)
+@settings(report_multiple_bugs=False)
+@given(ticks_on_any_timebase, ticks_on_any_timebase)
+def test_comparisons_across_timebases_follow_the_fractions(a: Ticks, b: Ticks) -> None:
+    assert (a == b) == (a.to_fraction() == b.to_fraction())
+    assert (a < b) == (a.to_fraction() < b.to_fraction())
+
+
+@pytest.mark.xfail(strict=True, raises=NotImplementedError)
+@settings(report_multiple_bugs=False)
+@given(ticks_on_any_timebase)
+def test_repr_rebuilds_a_value_on_any_timebase(value: Ticks) -> None:
+    rebuilt = eval(repr(value), {"Ticks": Ticks, "Timebase": Timebase})  # noqa: S307
+
+    assert rebuilt == value
+    assert rebuilt.timebase == value.timebase

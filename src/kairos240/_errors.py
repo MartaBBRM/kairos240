@@ -48,3 +48,11 @@ def _printable(units: Fraction) -> str:
         return str(units)
     except ValueError:
         return "<fraction too large to print>"
+
+
+class TimebaseMismatchError(KairosError, ValueError):
+    """Values on different timebases were combined without converting one first."""
+
+    def __init__(self, left: Timebase, right: Timebase) -> None:
+        """Name both timebases and how to reconcile them."""
+        raise NotImplementedError
