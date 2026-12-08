@@ -7,7 +7,6 @@ class _Int(int):
     pass
 
 
-@pytest.mark.xfail(strict=True, raises=NotImplementedError)
 class TestValidTimebases:
     @pytest.mark.parametrize("ticks_per_unit", [240, 480, 960, 3840, 705_600_000])
     def test_any_positive_multiple_of_240_is_a_timebase(self, ticks_per_unit: int) -> None:
@@ -30,7 +29,6 @@ class TestValidTimebases:
         assert type(Timebase(_Int(240)).ticks_per_unit) is int
 
 
-@pytest.mark.xfail(strict=True, raises=NotImplementedError)
 class TestInvalidTimebases:
     @pytest.mark.parametrize(
         ("ticks_per_unit", "message"),
@@ -64,20 +62,16 @@ class TestInvalidTimebases:
 
 
 class TestPresets:
-    @pytest.mark.xfail(strict=True, raises=AttributeError)
     def test_the_default_is_240_ticks_per_unit(self) -> None:
-        assert Timebase.DEFAULT.ticks_per_unit == TICKS_PER_UNIT  # type: ignore[attr-defined]
+        assert Timebase.DEFAULT.ticks_per_unit == TICKS_PER_UNIT
 
-    @pytest.mark.xfail(strict=True, raises=AttributeError)
     def test_midi_resolutions(self) -> None:
-        assert Timebase.PPQN_480.ticks_per_unit == 480  # type: ignore[attr-defined]
-        assert Timebase.PPQN_960.ticks_per_unit == 960  # type: ignore[attr-defined]
+        assert Timebase.PPQN_480.ticks_per_unit == 480
+        assert Timebase.PPQN_960.ticks_per_unit == 960
 
-    @pytest.mark.xfail(strict=True, raises=AttributeError)
     def test_flicks_are_705_600_000_per_second(self) -> None:
-        assert Timebase.FLICKS.ticks_per_unit == 705_600_000  # type: ignore[attr-defined]
+        assert Timebase.FLICKS.ticks_per_unit == 705_600_000
 
-    @pytest.mark.xfail(strict=True, raises=AttributeError)
     @pytest.mark.parametrize(
         "rate",
         [
@@ -101,4 +95,4 @@ class TestPresets:
         ],
     )
     def test_flicks_hold_every_common_frame_and_sample_rate(self, rate: int) -> None:
-        assert Timebase.FLICKS.ticks_per_unit % rate == 0  # type: ignore[attr-defined]
+        assert Timebase.FLICKS.ticks_per_unit % rate == 0

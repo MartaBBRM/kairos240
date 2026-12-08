@@ -7,7 +7,7 @@ from fractions import Fraction
 from typing import TypeGuard, overload
 
 from kairos240._errors import NotRepresentableError
-from kairos240._timebase import TICKS_PER_UNIT
+from kairos240._timebase import TICKS_PER_UNIT, Timebase
 
 
 def _is_int(value: object) -> TypeGuard[int]:
@@ -24,7 +24,7 @@ def _whole_ticks(units: Fraction) -> int:
     """Convert units to ticks, refusing anything that falls between two ticks."""
     ticks = units * TICKS_PER_UNIT
     if ticks.denominator != 1:
-        raise NotRepresentableError(units)
+        raise NotRepresentableError(units, Timebase.DEFAULT)
     return ticks.numerator
 
 

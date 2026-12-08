@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from kairos240._timebase import TICKS_PER_UNIT
-
 if TYPE_CHECKING:
     from fractions import Fraction
+
+    from kairos240._timebase import Timebase
 
 
 class KairosError(Exception):
@@ -24,18 +24,22 @@ class NotRepresentableError(KairosError, ValueError):
     units: Fraction
     """The value, in units, that could not be stored."""
 
-    def __init__(self, units: Fraction) -> None:
-        """Describe *units* and the denominators that would have been exact."""
+    timebase: Timebase
+    """The timebase whose grid the value missed."""
+
+    def __init__(self, units: Fraction, timebase: Timebase) -> None:
+        """Describe *units* and the rule that makes a value exact on *timebase*."""
         self.units = units
+        self.timebase = timebase
+        ticks = timebase.ticks_per_unit
         super().__init__(
-            f"{_printable(units)} of a unit is not a whole number of ticks at "
-            f"{TICKS_PER_UNIT} ticks per unit; a fraction is exact only when its reduced "
-            f"denominator divides {TICKS_PER_UNIT}"
+            f"{_printable(units)} of a unit is not a whole number of ticks at {ticks} ticks "
+            f"per unit; a fraction is exact only when its reduced denominator divides {ticks}"
         )
 
-    def __reduce__(self) -> tuple[type[NotRepresentableError], tuple[Fraction]]:
-        """Pickle by the original value, so the error survives crossing processes."""
-        return type(self), (self.units,)
+    def __reduce__(self) -> tuple[type[NotRepresentableError], tuple[Fraction, Timebase]]:
+        """Pickle by the original values, so the error survives crossing processes."""
+        return type(self), (self.units, self.timebase)
 
 
 def _printable(units: Fraction) -> str:
