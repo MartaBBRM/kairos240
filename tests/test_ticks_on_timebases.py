@@ -50,12 +50,6 @@ class TestTicksOnATimebase:
     def test_repr_names_a_timebase_other_than_the_default(self) -> None:
         assert repr(Ticks(1, timebase=PPQN_960)) == "Ticks(1, timebase=Timebase(960))"
 
-    def test_the_timebase_must_be_a_timebase(self) -> None:
-        with pytest.raises(TypeError) as error:
-            Ticks(1, timebase=960)  # type: ignore[arg-type]
-
-        assert str(error.value) == "timebase must be a Timebase, got int"
-
 
 class TestComparingAcrossTimebases:
     def test_the_same_moment_is_equal_on_any_timebase(self) -> None:
@@ -148,3 +142,31 @@ class TestConvertingBetweenTimebases:
 
         assert error.value.units == Fraction(1, 960)
         assert error.value.timebase == Timebase.DEFAULT
+
+
+_RED = pytest.mark.xfail(strict=True, raises=AttributeError)
+
+
+class TestTheTimebaseArgument:
+    @pytest.mark.parametrize(
+        "build",
+        [
+            pytest.param(lambda timebase: Ticks(1, timebase=timebase), id="Ticks"),
+            pytest.param(lambda timebase: Ticks.of(1, 3, timebase=timebase), id="of", marks=_RED),
+            pytest.param(
+                lambda timebase: Ticks.from_fraction(Fraction(1, 3), timebase=timebase),
+                id="from_fraction",
+                marks=_RED,
+            ),
+            pytest.param(
+                lambda timebase: Ticks(1).to_timebase(timebase), id="to_timebase", marks=_RED
+            ),
+        ],
+    )
+    def test_must_be_a_timebase_on_every_entry_point(
+        self, build: Callable[[object], Ticks]
+    ) -> None:
+        with pytest.raises(TypeError) as error:
+            build(960)
+
+        assert str(error.value) == "timebase must be a Timebase, got int"
