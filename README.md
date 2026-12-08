@@ -6,6 +6,14 @@ and a clear error instead of a silent guess when a value cannot be exact.
 
 > Status: alpha (`0.1.0`). The API may still change before 1.0.
 
+## Install
+
+```sh
+pip install kairos240
+```
+
+or `uv add kairos240`. Requires Python 3.11 or newer; no other dependencies.
+
 ## The problem
 
 Binary floating point cannot store 1/3, 1/5 or 1/10 exactly. Step through a timeline
@@ -124,6 +132,30 @@ and denominators grow as values are combined. A `Ticks` value is a single `int`:
 fast to compare and trivial to store.
 
 It also started as an exploration of number bases beyond ten.
+
+## Use it for
+
+- **MIDI and sequencers**: positions in PPQN ticks. A file's resolution fits any timebase
+  it divides, e.g. 96 PPQN on 480.
+- **Rhythm games**: judging whether a hit landed on a triplet or a sixteenth without an
+  epsilon.
+- **Fixed-step loops**: 60, 120 or 144 updates per second, counted exactly.
+- **Animation and video**: frame positions at mixed frame rates, 29.97 fps included, on
+  flicks.
+- **Audio**: sample positions at 44.1 and 48 kHz on the same timeline as video frames.
+
+```python
+>>> Ticks.of(1, 96, timebase=Timebase.PPQN_480).count  # one tick of a 96 PPQN file
+5
+>>> Ticks.of(1001, 30_000, timebase=Timebase.FLICKS).count  # one 29.97 fps frame
+23543520
+
+```
+
+Need septuplets? Pick a timebase divisible by 7, such as `Timebase(1680)`.
+
+Not for: dates, time zones or measuring how long something took. Use `datetime` and
+`time.perf_counter()` for those.
 
 ## API at a glance
 
