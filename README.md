@@ -90,7 +90,7 @@ timebase whose ticks per unit is a multiple of its own; the presets form such a 
 |---|---|---|
 | `Timebase.DEFAULT` | 240 | musical subdivisions: triplets and quintuplets, not septuplets |
 | `Timebase.PPQN_480`, `Timebase.PPQN_960` | 480, 960 | MIDI files at those resolutions |
-| `Timebase.FLICKS` | 705,600,000 per second | 24, 25, 30, 48, 50, 60, 90, 100, 120 and 144 fps, 23.976, 29.97 and 59.94 fps, and audio sample rates from 8 to 192 kHz |
+| `Timebase.FLICKS` | 705,600,000 per second | 24, 25, 30, 48, 50, 60, 72, 90, 100, 120 and 144 fps, 23.976, 29.97 and 59.94 fps, and audio sample rates from 8 to 192 kHz |
 
 Any other positive multiple of 240 works too, e.g. `Timebase(3840)`.
 
@@ -151,6 +151,8 @@ It also started as an exploration of number bases beyond ten.
 5
 >>> Ticks.of(1, 120).count  # one update at 120 Hz, on the default timebase
 2
+>>> Ticks.of(1, 72, timebase=Timebase.FLICKS).count  # one frame on a 72 Hz display
+9800000
 >>> Ticks.of(1, 144, timebase=Timebase.FLICKS).count  # one update at 144 Hz
 4900000
 >>> Ticks.of(1001, 30_000, timebase=Timebase.FLICKS).count  # one 29.97 fps frame

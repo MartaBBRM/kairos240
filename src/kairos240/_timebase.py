@@ -55,9 +55,9 @@ class Timebase:
     """960 ticks per quarter note, a common MIDI resolution."""
 
     FLICKS: ClassVar[Timebase]
-    """705,600,000 ticks per second: frames at 24, 25, 30, 48, 50, 60, 90, 100, 120 and 144
-    fps and at 23.976, 29.97 and 59.94 fps, and audio sample rates from 8 kHz to 192 kHz,
-    all last a whole number of ticks."""
+    """705,600,000 ticks per second: frames at 24, 25, 30, 48, 50, 60, 72, 90, 100, 120 and
+    144 fps and at 23.976, 29.97 and 59.94 fps, and audio sample rates from 8 kHz to
+    192 kHz, all last a whole number of ticks."""
 
     ticks_per_unit: int
     """The number of ticks in one unit."""
