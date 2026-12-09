@@ -15,7 +15,7 @@ frame with seconds as units, use such a finer timebase.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import ClassVar, Final
+from typing import ClassVar, Final, final
 
 from kairos240._checks import is_int
 from kairos240._errors import InvalidTimebaseError, printable
@@ -24,6 +24,7 @@ TICKS_PER_UNIT: Final = 240
 """Ticks per unit on the default timebase; every timebase is a multiple of it."""
 
 
+@final
 @dataclass(frozen=True, slots=True)
 class Timebase:
     """How many ticks make one unit: always a positive multiple of 240.
@@ -32,6 +33,9 @@ class Timebase:
     fifths, sixths, eighths, tenths, twelfths, fifteenths and sixteenths of a unit are
     exact on all of them. Each preset's ticks per unit is a multiple of the one before
     (240, 480, 960, flicks), so values move up that chain without loss.
+
+    The class is final: a subclass would never equal the timebase it copies, so values on
+    it could not be combined with anything.
 
     Example:
         >>> Timebase(960)
