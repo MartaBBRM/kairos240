@@ -45,7 +45,8 @@ class Timebase:
     """
 
     DEFAULT: ClassVar[Timebase]
-    """240 ticks per unit: every subdivision from halves to sixteenths, tuplets included."""
+    """240 ticks per unit: triplets and quintuplets are exact; septuplets need a timebase
+    divisible by 7."""
 
     PPQN_480: ClassVar[Timebase]
     """480 ticks per quarter note, a common MIDI resolution."""

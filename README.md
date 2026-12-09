@@ -88,7 +88,7 @@ timebase whose ticks per unit is a multiple of its own; the presets form such a 
 
 | Preset | Ticks per unit | For |
 |---|---|---|
-| `Timebase.DEFAULT` | 240 | musical subdivisions, tuplets included |
+| `Timebase.DEFAULT` | 240 | musical subdivisions: triplets and quintuplets, not septuplets |
 | `Timebase.PPQN_480`, `Timebase.PPQN_960` | 480, 960 | MIDI files at those resolutions |
 | `Timebase.FLICKS` | 705,600,000 per second | 24, 25, 30, 48, 50, 60, 90, 100, 120 and 144 fps, 23.976, 29.97 and 59.94 fps, and audio sample rates from 8 to 192 kHz |
 
