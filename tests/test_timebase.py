@@ -9,6 +9,16 @@ class _Int(int):
     pass
 
 
+class _LyingInt(int):
+    """An int subclass that claims to pass every check."""
+
+    def __lt__(self, other: object) -> bool:
+        return False
+
+    def __mod__(self, other: object) -> int:
+        return 0
+
+
 class TestValidTimebases:
     @pytest.mark.parametrize("ticks_per_unit", [240, 480, 960, 3840, 705_600_000])
     def test_any_positive_multiple_of_240_is_a_timebase(self, ticks_per_unit: int) -> None:
@@ -32,6 +42,11 @@ class TestValidTimebases:
 
 
 class TestInvalidTimebases:
+    @pytest.mark.parametrize("ticks_per_unit", [100, -7])
+    def test_an_int_subclass_cannot_slip_past_the_rule(self, ticks_per_unit: int) -> None:
+        with pytest.raises(InvalidTimebaseError):
+            Timebase(_LyingInt(ticks_per_unit))
+
     @pytest.mark.parametrize(
         ("ticks_per_unit", "message"),
         [

@@ -63,14 +63,16 @@ class Timebase:
         if not is_int(value):
             msg = f"ticks per unit must be an int, got {type(value).__name__}"
             raise TypeError(msg)
+        # int.__index__ unwraps subclasses without calling methods they may override, so
+        # the checks below run on the real number.
+        value = int.__index__(value)
         if value < TICKS_PER_UNIT or value % TICKS_PER_UNIT:
             msg = (
                 f"a timebase must be a positive multiple of {TICKS_PER_UNIT} ticks per unit, "
                 f"got {printable(value)}"
             )
             raise InvalidTimebaseError(msg)
-        # int.__index__ unwraps subclasses without calling methods they may override.
-        object.__setattr__(self, "ticks_per_unit", int.__index__(value))
+        object.__setattr__(self, "ticks_per_unit", value)
 
     def __repr__(self) -> str:
         """Return code that rebuilds this timebase."""
