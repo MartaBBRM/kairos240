@@ -36,8 +36,10 @@ Python.
    `version` and `date-released` in `CITATION.cff`.
 2. After the merge, tag that commit on `main` and push the tag:
    `git tag -a vX.Y.Z -m "kairos240 X.Y.Z"` and `git push origin vX.Y.Z`.
-3. The Release workflow runs the gate, builds, checks that the tag matches the version
-   and publishes to PyPI through Trusted Publishing: no token is stored anywhere.
+3. The Release workflow runs the gate, builds and checks that the tag matches the version.
+   Publishing then waits for a maintainer to approve it in the `pypi` environment, and
+   goes to PyPI through Trusted Publishing with signed attestations: no token is stored
+   anywhere.
 4. Create the GitHub release for the tag.
 
 ## License
