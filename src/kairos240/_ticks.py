@@ -220,7 +220,7 @@ class Ticks:
             # An int keeps the value on the grid: no Fraction needed. int.__index__ keeps a
             # subclass from taking over the multiplication.
             return self._with_count(self.count * int.__index__(factor))
-        if not is_exact(factor):
+        if not isinstance(factor, Fraction):
             return NotImplemented
         return self._with_count(_whole_ticks(self.to_fraction() * Fraction(factor), self.timebase))
 
@@ -251,7 +251,7 @@ class Ticks:
                     Fraction(self.count, self.timebase.ticks_per_unit * divisor), self.timebase
                 )
             return self._with_count(count)
-        if not is_exact(other):
+        if not isinstance(other, Fraction):
             return NotImplemented
         return self._with_count(_whole_ticks(self.to_fraction() / Fraction(other), self.timebase))
 
