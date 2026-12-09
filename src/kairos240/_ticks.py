@@ -216,6 +216,10 @@ class Ticks:
             >>> beat * Fraction(2, 3)  # a quarter-note triplet, when the unit is a beat
             Ticks(160)
         """
+        if is_int(factor):
+            # An int keeps the value on the grid: no Fraction needed. int.__index__ keeps a
+            # subclass from taking over the multiplication.
+            return self._with_count(self.count * int.__index__(factor))
         if not is_exact(factor):
             return NotImplemented
         return self._with_count(_whole_ticks(self.to_fraction() * Fraction(factor), self.timebase))
@@ -239,6 +243,14 @@ class Ticks:
         """
         if isinstance(other, Ticks):
             return self.to_fraction() / other.to_fraction()
+        if is_int(other):
+            divisor = int.__index__(other)
+            count, remainder = divmod(self.count, divisor)
+            if remainder:
+                raise NotRepresentableError(
+                    Fraction(self.count, self.timebase.ticks_per_unit * divisor), self.timebase
+                )
+            return self._with_count(count)
         if not is_exact(other):
             return NotImplemented
         return self._with_count(_whole_ticks(self.to_fraction() / Fraction(other), self.timebase))

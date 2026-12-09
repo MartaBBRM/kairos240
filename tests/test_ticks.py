@@ -138,6 +138,17 @@ class TestArithmetic:
 
         assert str(error.value) == f"1/480 {NOT_REPRESENTABLE}"
 
+    def test_dividing_by_an_int_follows_the_sign_and_keeps_the_timebase(self) -> None:
+        assert Ticks(-6) / 2 == Ticks(-3)
+        assert Ticks(6) / -2 == Ticks(-3)
+        with pytest.raises(NotRepresentableError):
+            Ticks(6) / -4
+        with pytest.raises(NotRepresentableError) as error:
+            Ticks(-1, timebase=Timebase.PPQN_960) / 2
+
+        assert error.value.units == Fraction(-1, 1920)
+        assert error.value.timebase == Timebase.PPQN_960
+
     def test_dividing_by_zero_raises_zero_division(self) -> None:
         with pytest.raises(ZeroDivisionError):
             Ticks(1) / 0
@@ -273,6 +284,16 @@ class _LyingInt(int):
         return 42
 
 
+class _HijackingInt(int):
+    """An int subclass that hijacks being multiplied or divided into."""
+
+    def __rmul__(self, other: object) -> int:
+        return 42
+
+    def __rdivmod__(self, other: object) -> tuple[int, int]:
+        return (42, 0)
+
+
 class _LyingFraction(Fraction):
     """A Fraction subclass that hijacks being multiplied or divided into."""
 
@@ -296,6 +317,10 @@ class TestSubclassesOfNumbers:
 
     def test_an_int_enum_member_is_stored_as_a_plain_int(self) -> None:
         assert type(Ticks(_Beat.DOWNBEAT).count) is int
+
+    def test_an_int_subclass_cannot_change_scaling(self) -> None:
+        assert Ticks(3) * _HijackingInt(2) == Ticks(6)
+        assert Ticks(6) / _HijackingInt(2) == Ticks(3)
 
     def test_a_fraction_subclass_cannot_change_scaling(self) -> None:
         assert Ticks(1) * _LyingFraction(2) == Ticks(2)
