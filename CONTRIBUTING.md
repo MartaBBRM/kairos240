@@ -17,6 +17,9 @@ make install-hooks  # checks on commit, the full gate on push
 make gate           # must pass before you open a pull request
 ```
 
+GitHub Actions runs the same gate on every pull request, and the tests on every supported
+Python.
+
 - Read [`AGENTS.md`](AGENTS.md) for the conventions and
   [`CODE_REVIEW.md`](CODE_REVIEW.md) for what a review looks at.
 - Write the test first and watch it fail for the right reason; say that reason in the
