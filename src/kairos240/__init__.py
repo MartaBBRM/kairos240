@@ -15,7 +15,7 @@ from kairos240._errors import (
 from kairos240._ticks import Ticks
 from kairos240._timebase import Timebase
 
-__version__ = "0.1.0"
+__version__ = "0.2.0.dev0"
 
 __all__ = [
     "InvalidTimebaseError",
