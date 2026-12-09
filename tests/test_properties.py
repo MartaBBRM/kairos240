@@ -1,5 +1,6 @@
 """Invariants that must hold for every value, not just the examples we thought of."""
 
+from collections.abc import Callable
 from fractions import Fraction
 
 import pytest
@@ -162,3 +163,35 @@ def test_repr_rebuilds_a_value_on_any_timebase(value: Ticks) -> None:
 
     assert rebuilt == value
     assert rebuilt.timebase == value.timebase
+
+
+def _outcome(operation: Callable[[], Ticks]) -> tuple[object, ...]:
+    """What an operation gives: the ticks it returns, or the error it raises and its fields."""
+    try:
+        result = operation()
+    except NotRepresentableError as error:
+        return ("refused", error.units, error.timebase)
+    except ZeroDivisionError:
+        return ("division by zero",)
+    return ("ticks", result.count, result.timebase)
+
+
+@st.composite
+def int_scalings(draw: st.DrawFn) -> tuple[Ticks, int]:
+    """A value and an int; half the time the value is a multiple of it, so it divides."""
+    factor = draw(factors)
+    value = draw(ticks_on_any_timebase)
+    if draw(st.booleans()):
+        value = Ticks(value.count * factor, timebase=value.timebase)
+    return value, factor
+
+
+@given(int_scalings())
+def test_scaling_by_an_int_matches_scaling_by_the_same_fraction(
+    scaling: tuple[Ticks, int],
+) -> None:
+    # Ints skip Fraction for speed; the grid rule must come out the same both ways.
+    value, k = scaling
+
+    assert _outcome(lambda: value * k) == _outcome(lambda: value * Fraction(k))
+    assert _outcome(lambda: value / k) == _outcome(lambda: value / Fraction(k))
